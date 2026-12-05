@@ -1,0 +1,47 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Fenwick Tree không có con trỏ, không đệ quy — chỉ là một mảng và một mẹo bit: `i & -i` cho biết ô i phụ trách bao nhiêu phần tử.*
+
+## Ý tưởng: lowbit
+
+`lowbit(i) = i & -i` là bit 1 thấp nhất của i. Ví dụ lowbit(6) = 2 (6 = 110₂), lowbit(8) = 8 (1000₂), lowbit(7) = 1.
+
+Ô `bit[i]` giữ tổng **lowbit(i) phần tử kết thúc tại i**, tức đoạn (i − lowbit(i), i]. Ví dụ: bit[8] = a[1..8], bit[6] = a[5..6], bit[7] = a[7]. Trong mô phỏng, mỗi ô bit được vẽ thành một thanh trải trên đúng các phần tử nó phụ trách — ô càng lowbit lớn thì thanh càng cao và rộng.
+
+## Hai phép nhảy
+
+- **Tổng tiền tố prefix(i)**: cộng bit[i], rồi `i -= lowbit(i)`, lặp đến khi i = 0. Mỗi lần nhảy bỏ đi một bit 1 nên tối đa log₂ n bước. Ví dụ prefix(7) = bit[7] + bit[6] + bit[4].
+- **Cập nhật update(i, delta)**: cộng delta vào bit[i], rồi `i += lowbit(i)`, lặp đến khi i > n. Đây chính xác là các ô có đoạn chứa vị trí i.
+
+Tổng đoạn: `query(l, r) = prefix(r) − prefix(l − 1)`. Nhớ rằng Fenwick đánh số từ **1**.
+
+## Dựng trong O(n)
+
+Thay vì n lần update (O(n log n)), duyệt i = 1..n: cộng a[i] vào bit[i], rồi đẩy bit[i] lên cha `j = i + lowbit(i)` nếu j ≤ n. Khi duyệt tới i, mọi "con" của i đã đẩy giá trị lên nên bit[i] đã đủ.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Thao tác", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Dựng", "O(n)", "Đẩy mỗi ô lên cha duy nhất"]
+    ,["Cộng delta vào một phần tử", "O(log n)", "Nhảy i += lowbit(i)"]
+    ,["Tổng tiền tố / tổng đoạn", "O(log n)", "Nhảy i -= lowbit(i), đoạn = hai tiền tố"]
+    ,["Bộ nhớ", "O(n)", "Chỉ một mảng"]
+  ]}
+/>
+
+## Ứng dụng / dạng bài hay gặp
+
+- Tổng đoạn có cập nhật điểm — thay thế gọn cho Segment Tree khi chỉ cần phép tổng.
+- **Đếm nghịch thế** (inversions) và đếm số phần tử nhỏ hơn x khi duyệt mảng, thường kết hợp nén toạ độ.
+- Hạn chế: không dùng trực tiếp cho min/max; cần cập nhật cả đoạn thì phải đổi kỹ thuật (Fenwick trên mảng hiệu) hoặc dùng Segment Tree.
+
+<Quiz
+  question="Sau khi cộng delta vào bit[5], ô tiếp theo cần cập nhật là ô nào?"
+  options={["bit[4]", "bit[6]", "bit[8]", "bit[10]"]}
+  answer={1}
+  correctNote="Chính xác — lowbit(5) = 1 nên 5 + 1 = 6."
+  incorrectNote="Chưa đúng — tính i + lowbit(i): 5 = 101₂ nên lowbit(5) = 1."
+/>

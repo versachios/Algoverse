@@ -1,0 +1,52 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Tháp Hà Nội là bài đệ quy "thuần khiết" nhất: bạn không cần biết từng bước đi, chỉ cần tin rằng bài toán nhỏ hơn đã được giải.*
+
+## Bài toán
+
+Có 3 cột A, B, C và n đĩa có kích thước khác nhau, ban đầu xếp chồng ở cột A (đĩa to dưới, nhỏ trên). Dời toàn bộ sang cột C sao cho:
+
+1. Mỗi lần chỉ dời **một** đĩa (đĩa trên cùng của một cột).
+2. **Không bao giờ** đặt đĩa to lên trên đĩa nhỏ.
+
+## Ý tưởng đệ quy
+
+Để dời n đĩa từ A sang C (dùng B làm trung gian), chia thành 3 việc:
+
+1. Dời **n − 1 đĩa trên cùng** từ A sang B (dùng C làm trung gian).
+2. Dời **đĩa lớn nhất** từ A sang C — lúc này C trống nên luôn hợp lệ.
+3. Dời **n − 1 đĩa** từ B sang C (dùng A làm trung gian).
+
+Việc 1 và 3 chính là bài toán cũ với n nhỏ hơn 1 — đó là lý do hàm `hanoi` tự gọi lại chính nó. Điều kiện dừng: n = 0 thì không cần làm gì.
+
+## Vì sao đúng 2ⁿ − 1 bước?
+
+Gọi T(n) là số bước tối thiểu. Từ ba việc ở trên: T(n) = T(n−1) + 1 + T(n−1) = 2·T(n−1) + 1, với T(0) = 0. Khai triển ra được T(n) = 2ⁿ − 1.
+
+Ví dụ: n = 3 cần 7 bước, n = 6 cần 63 bước, còn n = 20 đã hơn một triệu bước. Hãy thử đổi n trong mô phỏng và theo dõi bộ đếm "bước" so với "tối thiểu".
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Số bước dời đĩa", "2ⁿ − 1", "Đây cũng là số bước tối thiểu, không thể ít hơn"],
+    ["Thời gian", "O(2ⁿ)", "Mỗi bước dời tốn O(1)"],
+    ["Bộ nhớ (ngăn xếp đệ quy)", "O(n)", "Độ sâu đệ quy tối đa là n — xem thống kê \"độ sâu\""],
+  ]}
+/>
+
+## Ứng dụng / dạng bài hay gặp
+
+- Bài tập kinh điển để học **đệ quy**: chia bài toán thành bài con giống hệt nhưng nhỏ hơn.
+- Biến thể: in ra dãy bước, đếm số lần một đĩa cụ thể được dời, hoặc tìm bước thứ k mà không cần chạy hết.
+- Dạng tìm trạng thái sau k bước thường dùng quan hệ với biểu diễn nhị phân của k.
+
+<Quiz
+  question="Với 4 đĩa, số bước dời tối thiểu là bao nhiêu?"
+  options={["8", "15", "16", "31"]}
+  answer={1}
+  correctNote="Chính xác — 2⁴ − 1 = 15."
+  incorrectNote="Chưa đúng — dùng T(n) = 2·T(n−1) + 1 hoặc công thức 2ⁿ − 1 với n = 4."
+/>

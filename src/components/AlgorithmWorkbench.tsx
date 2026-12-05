@@ -17,12 +17,14 @@ const GridScene = dynamic(() => import("@/components/render-3d/GridScene").then(
 const GraphScene = dynamic(() => import("@/components/render-3d/GraphScene").then((m) => m.GraphScene), { ssr: false, loading: () => SCENE_LOADING });
 const HashTableScene = dynamic(() => import("@/components/render-3d/HashTableScene").then((m) => m.HashTableScene), { ssr: false, loading: () => SCENE_LOADING });
 const RbtScene = dynamic(() => import("@/components/render-3d/RbtScene").then((m) => m.RbtScene), { ssr: false, loading: () => SCENE_LOADING });
+const HanoiScene = dynamic(() => import("@/components/render-3d/HanoiScene").then((m) => m.HanoiScene), { ssr: false, loading: () => SCENE_LOADING });
+const FenwickScene = dynamic(() => import("@/components/render-3d/FenwickScene").then((m) => m.FenwickScene), { ssr: false, loading: () => SCENE_LOADING });
 const ArrayRow2D = dynamic(() => import("@/components/render-2d/ArrayRow2D").then((m) => m.ArrayRow2D), { ssr: false, loading: () => SCENE_LOADING });
 const DualArrayRow2D = dynamic(() => import("@/components/render-2d/DualArrayRow2D").then((m) => m.DualArrayRow2D), { ssr: false, loading: () => SCENE_LOADING });
 import { CodePanel } from "@/components/CodePanel";
 import { StepTrace } from "@/components/StepTrace";
 import { getAlgorithm } from "@/algorithms";
-import { isGridStep, isGraphStep, isHashStep, isRbtStep, isTreeStep, isDualArrayStep } from "@/algorithms/types";
+import { isGridStep, isGraphStep, isHashStep, isRbtStep, isTreeStep, isDualArrayStep, isHanoiStep, isFenwickStep } from "@/algorithms/types";
 
 const DEFAULT_INPUTS: Record<string, number[]> = {
   "bubble-sort": [6, 2, 9, 4, 1, 7, 3],
@@ -73,6 +75,12 @@ const DEFAULT_INPUTS: Record<string, number[]> = {
   "binary-search-on-answer": [3, 7, 2, 5, 10, 8],
   // Recursion & backtracking (N-Queens): [n], 4 ≤ n ≤ 6
   "recursion-backtracking": [4],
+  // Tower of Hanoi: [n] — số đĩa, 1..6
+  "tower-of-hanoi": [3],
+  // Segment tree: [n, a1..an, (type, x, y)...] — 1 = a[x] = y, 2 = tổng a[x..y]; vị trí từ 1
+  "segment-tree": [8, 5, 2, 7, 1, 8, 3, 6, 4, 1, 3, 9, 2, 2, 7],
+  // Fenwick tree: [n, a1..an, (type, x, y)...] — 1 = a[x] += y, 2 = tổng a[x..y]; vị trí từ 1
+  "fenwick-tree": [8, 5, 2, 7, 1, 8, 3, 6, 4, 1, 3, 4, 2, 2, 7],
 };
 
 /**
@@ -199,6 +207,17 @@ const INPUT_FIELDS: Record<string, InputFieldSpec[]> = {
     { label: "Mảng a (số dương)", fixed: 0 },
   ],
   "recursion-backtracking": [{ label: "n — cỡ bàn cờ N-Queens (4 đến 6)", fixed: 1 }],
+  "tower-of-hanoi": [{ label: "n — số đĩa (1 đến 6)", fixed: 1 }],
+  "segment-tree": [
+    { label: "n — số phần tử (tối đa 10)", fixed: 1 },
+    { label: "Mảng a", fixed: 0, countFromPrevious: true },
+    { label: "Thao tác (loại, x, y) — 1 = gán a[x] = y, 2 = tổng a[x..y]; vị trí từ 1", fixed: 0 },
+  ],
+  "fenwick-tree": [
+    { label: "n — số phần tử (tối đa 16)", fixed: 1 },
+    { label: "Mảng a", fixed: 0, countFromPrevious: true },
+    { label: "Thao tác (loại, x, y) — 1 = a[x] += y, 2 = tổng a[x..y]; vị trí từ 1", fixed: 0 },
+  ],
 };
 const FALLBACK_FIELDS: InputFieldSpec[] = [{ label: "Mảng a", fixed: 0 }];
 
@@ -299,7 +318,11 @@ export function AlgorithmWorkbench({ slug }: { slug: string }) {
       <div className="flex flex-col gap-3">
         <div className="blueprint-frame rounded-md h-[420px] overflow-hidden">
           {step ? (
-            isTreeStep(step) ? (
+            isHanoiStep(step) ? (
+              <HanoiScene step={step} />
+            ) : isFenwickStep(step) ? (
+              <FenwickScene step={step} />
+            ) : isTreeStep(step) ? (
               <TreeScene step={step} />
             ) : isRbtStep(step) ? (
               <RbtScene step={step} />

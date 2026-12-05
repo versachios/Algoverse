@@ -48,7 +48,20 @@ export const catalogue: CatalogueEntry[] = [
   { slug: "bst", name: "Binary Search Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "avl-tree", name: "AVL Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "min-heap", name: "Min-Heap", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
-  { slug: "segment-fenwick-tree", name: "Segment Tree / Fenwick Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: false },
+  {
+    slug: "segment-fenwick-tree",
+    name: "Segment Tree / Fenwick Tree",
+    group: "Tree",
+    category: "Cấu trúc dữ liệu",
+    level: "Olympiad",
+    renderMode: "3d",
+    ready: true,
+    previewSlug: "segment-tree",
+    subLessons: [
+      { slug: "segment-tree", name: "Segment Tree", ready: true },
+      { slug: "fenwick-tree", name: "Fenwick Tree (BIT)", ready: true },
+    ],
+  },
 
   // ---- Giải thuật: Sắp xếp ----
   {
@@ -70,6 +83,7 @@ export const catalogue: CatalogueEntry[] = [
     ],
   },
   { slug: "recursion-backtracking", name: "Recursion & Backtracking", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
+  { slug: "tower-of-hanoi", name: "Tháp Hà Nội (Tower of Hanoi)", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
 
   // ---- Giải thuật: Tìm kiếm ----
   { slug: "linear-search", name: "Linear Search", group: "Searching", category: "Giải thuật", level: "Cơ bản", renderMode: "2.5d", ready: true },

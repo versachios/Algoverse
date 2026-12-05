@@ -1,0 +1,44 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Cả hai cấu trúc này sinh ra để trả lời một câu hỏi: "tổng đoạn [l, r] là bao nhiêu — khi mảng vẫn đang bị thay đổi?"*
+
+## Bài toán
+
+Cho mảng a gồm n phần tử, cần xử lý xen kẽ hai loại thao tác:
+
+- **Cập nhật**: thay đổi một phần tử a[x].
+- **Truy vấn**: tính tổng a[l] + … + a[r].
+
+Hai cách làm "thô" đều có một thao tác chậm: duyệt trực tiếp thì truy vấn tốn O(n); còn giữ mảng tổng tiền tố (prefix sum) thì truy vấn O(1) nhưng mỗi lần cập nhật phải tính lại tới O(n). Với n và số thao tác cỡ 10⁵, cả hai đều quá chậm.
+
+## Hai lời giải O(log n)
+
+### 1. Segment Tree
+
+Cây nhị phân, mỗi node giữ tổng của một **đoạn**; hai con chia đôi đoạn đó. Truy vấn ghép đoạn [l, r] từ O(log n) node nằm trọn trong nó.
+
+- Rất **tổng quát**: thay phép tổng bằng min, max, gcd… đều được, và mở rộng được sang cập nhật cả đoạn (lazy propagation).
+- Code dài hơn, bộ nhớ khoảng 4n.
+
+### 2. Fenwick Tree (BIT)
+
+Chỉ là **một mảng** bit[1..n], trong đó bit[i] giữ tổng lowbit(i) phần tử kết thúc tại i. Dùng phép `i & -i` để nhảy giữa các ô.
+
+- Code **rất ngắn**, hằng số nhỏ, bộ nhớ n.
+- Hạn chế: chủ yếu cho các phép có thể "trừ ngược" (tổng, xor); min/max không làm được theo cách đơn giản.
+
+## So sánh nhanh
+
+<ComplexityTable
+  headers={["Tiêu chí", "Segment Tree", "Fenwick Tree"]}
+  rows={[
+    ["Cập nhật điểm", "O(log n)", "O(log n)"],
+    ["Truy vấn đoạn", "O(log n)", "O(log n)"],
+    ["Dựng ban đầu", "O(n)", "O(n)"],
+    ["Bộ nhớ", "~4n", "n"],
+    ["Phép toán hỗ trợ", "Tổng, min, max, gcd, …", "Chủ yếu tổng, xor"],
+    ["Độ dài code", "Dài hơn", "Rất ngắn"],
+  ]}
+/>
+
+Lưu ý: trong mô phỏng, vị trí đánh số từ **1** cho cả hai cấu trúc.

@@ -7,6 +7,8 @@ import { getAlgorithm } from "@/algorithms";
 const BarsScene = dynamic(() => import("@/components/render-3d/BarsScene").then((m) => m.BarsScene), { ssr: false });
 const ArrayRow2D = dynamic(() => import("@/components/render-2d/ArrayRow2D").then((m) => m.ArrayRow2D), { ssr: false });
 const DualArrayRow2D = dynamic(() => import("@/components/render-2d/DualArrayRow2D").then((m) => m.DualArrayRow2D), { ssr: false });
+const HanoiScene = dynamic(() => import("@/components/render-3d/HanoiScene").then((m) => m.HanoiScene), { ssr: false });
+const FenwickScene = dynamic(() => import("@/components/render-3d/FenwickScene").then((m) => m.FenwickScene), { ssr: false });
 const TreeScene = dynamic(() => import("@/components/render-3d/TreeScene").then((m) => m.TreeScene), { ssr: false });
 const GridScene = dynamic(() => import("@/components/render-3d/GridScene").then((m) => m.GridScene), { ssr: false });
 const GraphScene = dynamic(() => import("@/components/render-3d/GraphScene").then((m) => m.GraphScene), { ssr: false });
@@ -19,6 +21,8 @@ import {
   isRbtStep,
   isTreeStep,
   isDualArrayStep,
+  isHanoiStep,
+  isFenwickStep,
   type AlgorithmStep,
 } from "@/algorithms/types";
 
@@ -45,6 +49,9 @@ const PREVIEW_INPUTS: Record<string, number[]> = {
   kadane: [-2, 1, -3, 4, -1, 2, 1],
   "two-pointers-same-direction": [1, 1, 2, 3, 3, 4],
   "two-pointers-two-arrays": [3, 1, 4, 6, 2, 5, 7],
+  "tower-of-hanoi": [3],
+  "segment-tree": [5, 3, 1, 4, 2, 6, 1, 2, 9, 2, 2, 4],
+  "fenwick-tree": [8, 5, 2, 7, 1, 8, 3, 6, 4, 1, 3, 4, 2, 2, 7],
 };
 
 function useInView<T extends HTMLElement>(rootMargin = "50px") {
@@ -146,7 +153,11 @@ export function MiniPreview({ slug }: { slug: string }) {
 
   return (
     <div ref={ref} className="h-24 pointer-events-none -mx-1">
-      {!active || !step ? null : isTreeStep(step) ? (
+      {!active || !step ? null : isHanoiStep(step) ? (
+        <HanoiScene step={step} interactive={false} compact />
+      ) : isFenwickStep(step) ? (
+        <FenwickScene step={step} interactive={false} compact />
+      ) : isTreeStep(step) ? (
         <TreeScene step={step} interactive={false} compact />
       ) : isRbtStep(step) ? (
         <RbtScene step={step} interactive={false} compact />

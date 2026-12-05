@@ -30,6 +30,9 @@ import { treeDp } from "./tree-dp";
 import { prefixSum } from "./prefix-sum";
 import { binarySearchOnAnswer } from "./binary-search-on-answer";
 import { recursionBacktracking } from "./recursion-backtracking";
+import { towerOfHanoi } from "./tower-of-hanoi";
+import { segmentTree } from "./segment-tree";
+import { fenwickTree } from "./fenwick-tree";
 import type { AlgorithmModule } from "./types";
 
 export const algorithmRegistry: Record<string, AlgorithmModule> = {
@@ -65,6 +68,9 @@ export const algorithmRegistry: Record<string, AlgorithmModule> = {
   "prefix-sum": prefixSum,
   "binary-search-on-answer": binarySearchOnAnswer,
   "recursion-backtracking": recursionBacktracking,
+  "tower-of-hanoi": towerOfHanoi,
+  "segment-tree": segmentTree,
+  "fenwick-tree": fenwickTree,
 };
 
 export function getAlgorithm(slug: string): AlgorithmModule {

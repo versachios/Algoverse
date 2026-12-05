@@ -55,6 +55,10 @@ export interface TreeNodeData {
   value: number;
   left: string | null;
   right: string | null;
+  /** Optional small caption drawn under the node (e.g. a segment-tree range "[1,4]"). */
+  label?: string;
+  /** Optional override for the text drawn on the node (default: String(value)). */
+  text?: string;
 }
 
 /** A single snapshot for tree-shaped algorithms. Shares codeLine/explanation/stats
@@ -188,7 +192,53 @@ export interface DualArrayStep {
   stats?: Record<string, number>;
 }
 
-export type AlgorithmStep = ArrayStep | TreeStep | GridStep | GraphStep | HashStep | RbtStep | DualArrayStep;
+/** Snapshot for Tower of Hanoi: three pegs, each a bottom→top list of disk sizes (1 = smallest). */
+export interface HanoiStep {
+  kind: "hanoi";
+  numDisks: number;
+  pegs: number[][];
+  /** Size of the disk that was just moved (null on the first/last overview steps). */
+  moved: number | null;
+  /** Peg indices (0..2) of the move just made, for highlighting. */
+  moveFrom: number | null;
+  moveTo: number | null;
+  highlights: IndexHighlight[]; // always [] — kept for StepTrace compatibility
+  codeLine: number;
+  explanation: string;
+  stats?: Record<string, number>;
+}
+
+/** Fenwick (BIT) node role. */
+export type FenwickRole = "idle" | "active" | "path";
+
+/** Snapshot for Fenwick tree. Everything is 1-indexed in the UI; arrays are stored 0-based. */
+export interface FenwickStep {
+  kind: "fenwick";
+  n: number;
+  /** a[1..n] stored at index 0..n-1. */
+  array: number[];
+  /** bit[1..n] stored at index 0..n-1; null = not computed yet. */
+  tree: (number | null)[];
+  /** Key = BIT index 1..n. */
+  nodeStates: Record<number, FenwickRole>;
+  /** 1-based inclusive range of array cells covered by the active node, if any. */
+  cover: [number, number] | null;
+  highlights: IndexHighlight[]; // always [] — kept for StepTrace compatibility
+  codeLine: number;
+  explanation: string;
+  stats?: Record<string, number>;
+}
+
+export type AlgorithmStep =
+  | ArrayStep
+  | TreeStep
+  | GridStep
+  | GraphStep
+  | HashStep
+  | RbtStep
+  | DualArrayStep
+  | HanoiStep
+  | FenwickStep;
 
 /** Runtime guards — ArrayStep is the implicit default (no `kind` field) so the
  *  5 existing array algorithms never needed editing when this union was introduced. */
@@ -209,6 +259,12 @@ export function isHashStep(step: AlgorithmStep): step is HashStep {
 }
 export function isRbtStep(step: AlgorithmStep): step is RbtStep {
   return (step as RbtStep).kind === "rbt";
+}
+export function isHanoiStep(step: AlgorithmStep): step is HanoiStep {
+  return (step as HanoiStep).kind === "hanoi";
+}
+export function isFenwickStep(step: AlgorithmStep): step is FenwickStep {
+  return (step as FenwickStep).kind === "fenwick";
 }
 
 /** Small helper for tree/graph steps: non-idle nodes to highlight. */

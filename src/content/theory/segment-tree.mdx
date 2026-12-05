@@ -1,0 +1,47 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Mỗi node của Segment Tree là một "bản tóm tắt" của một đoạn mảng. Muốn biết tổng cả đoạn, đọc node; muốn đổi một phần tử, chỉ sửa các bản tóm tắt chứa nó.*
+
+## Ý tưởng
+
+Node gốc phụ trách đoạn [1, n]. Mỗi node phụ trách [l, r] sẽ chia đôi thành hai con: [l, mid] và [mid + 1, r], với mid = (l + r) / 2. Dừng khi đoạn chỉ còn 1 phần tử — đó là **lá**. Giá trị mỗi node bằng tổng hai con, nên có đúng 2n − 1 node và chiều cao cỡ log₂ n.
+
+Lưu bằng mảng kiểu heap: node `i` có con trái `2i`, con phải `2i + 1`; khai báo mảng cỡ 4n là đủ cho mọi n.
+
+## Ba thao tác
+
+- **build**: đệ quy xuống lá rồi gộp ngược lên. Tổng cộng O(n).
+- **update(pos, val)**: đi từ gốc xuống lá `pos` (mỗi bước chọn nhánh chứa `pos`), gán lá, rồi tính lại các node trên đường quay lên. Chỉ ~log n node bị đổi.
+- **query(ql, qr)**: tại mỗi node có 3 trường hợp:
+  1. Đoạn của node **rời** đoạn truy vấn → trả 0 (ô màu rỉ sét trong mô phỏng).
+  2. Đoạn của node **nằm trọn** trong truy vấn → lấy luôn giá trị node (ô màu cam, "found").
+  3. **Giao một phần** → chia xuống hai con rồi cộng kết quả.
+
+Điều thần kỳ: với mỗi tầng, tối đa 2 node rơi vào trường hợp "giao một phần", nên tổng số node thăm là O(log n).
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Thao tác", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Dựng cây", "O(n)", "Mỗi node tính đúng một lần"],
+    ["Cập nhật điểm", "O(log n)", "Một đường từ gốc xuống lá"],
+    ["Truy vấn tổng đoạn", "O(log n)", "Tối đa ~4 node mỗi tầng được thăm"],
+    ["Bộ nhớ", "O(n)", "Mảng 4n phần tử"],
+  ]}
+/>
+
+## Ứng dụng / dạng bài hay gặp
+
+- Tổng, min, max, gcd trên đoạn có cập nhật — chỉ cần đổi phép gộp ở bước "t[node] = …".
+- Đếm số phần tử thoả điều kiện trong đoạn, tìm vị trí thứ k, tìm phần tử đầu tiên ≥ x (đi xuống cây).
+- Mở rộng: **lazy propagation** để cập nhật cả một đoạn trong O(log n).
+
+<Quiz
+  question="Segment Tree có 8 phần tử thì có tất cả bao nhiêu node?"
+  options={["8", "15", "16", "31"]}
+  answer={1}
+  correctNote="Chính xác — 8 lá và 7 node trong, tổng 2n − 1 = 15."
+  incorrectNote="Chưa đúng — cây nhị phân có n lá, mỗi node trong có 2 con, nên tổng là 2n − 1."
+/>

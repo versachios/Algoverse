@@ -54,8 +54,13 @@ function NodeSphere({ node, role, x, y, compact }: { node: TreeNodeData; role: T
         />
       </mesh>
       <Text3D position={[0, 0, 0.4]} fontSize={0.26} color="#ece7dc" outlineColor="#0d0c0a" anchorX="center" anchorY="middle" pixelScale={compact ? 0.45 : 1}>
-        {String(node.value)}
+        {node.text ?? String(node.value)}
       </Text3D>
+      {node.label && (
+        <Text3D position={[0, -0.52, 0.2]} fontSize={0.16} color="#8f897d" anchorX="center" anchorY="middle" pixelScale={compact ? 0.45 : 1}>
+          {node.label}
+        </Text3D>
+      )}
     </group>
   );
 }
