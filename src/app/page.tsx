@@ -96,7 +96,7 @@ export default function Home() {
             Lộ trình học gợi ý
           </h2>
           <span className="text-xs font-mono-tech text-[var(--color-muted)]">
-            Từ nền tảng cơ bản đến chuyên tin / Olympiad
+            Di chuột vào từng chặng để xem gợi ý từ Cơ bản đến Olympiad
           </span>
         </div>
         <HomeLearningPath />

@@ -1,0 +1,41 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Ba dòng lệnh ngắn gọn: `push` để thử, đệ quy để đi sâu, `pop` để quay lại ngã ba trước đó — đó là toàn bộ xương sống của thuật toán Quay lui.*
+
+## Bài toán
+
+Cho mảng `a` gồm `n` phần tử phân biệt. Hãy liệt kê **toàn bộ `2ⁿ` tập con** của `a`.
+
+## Ý tưởng
+
+Tại chỉ số `idx`, ta lần lượt xét từng phần tử `a[i]` (`i` chạy từ `idx` đến `n - 1`):
+
+1. **Ghi nhận** tập con đang có trong `cur`.
+2. **Chọn**: đẩy `a[i]` vào `cur`.
+3. **Đi sâu**: gọi `backtrack(i + 1, a, cur)` để chọn tiếp các phần tử đứng sau `i`.
+4. **Hoàn tác**: gọi `cur.pop_back()` để trả ngăn xếp về trạng thái trước khi chọn `a[i]`.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Số tập con", "2ⁿ", "Mỗi phần tử có 2 trạng thái: được chọn hoặc không"],
+    ["Thời gian sao chép", "O(n · 2ⁿ)", "Ghi nhận mỗi cấu hình có tối đa n phần tử"],
+    ["Không gian Call Stack", "O(n)", "Độ sâu đệ quy tối đa bằng n"],
+  ]}
+/>
+
+<Quiz
+  question="Vì sao sau lệnh gọi backtrack(i + 1, a, cur) bắt buộc phải có cur.pop_back()?"
+  options={[
+    "Để sắp xếp mảng cur theo thứ tự tăng dần",
+    "Để hoàn tác lựa chọn a[i], khôi phục trạng thái cur trước khi thử nhánh a[i + 1]",
+    "Để tránh tràn bộ nhớ heap",
+    "Để đếm số phần tử của mảng a",
+  ]}
+  answer={1}
+  correctNote="Chính xác — nếu không pop_back(), a[i] vẫn dính trong cur khi sang nhánh khác."
+  incorrectNote="Chưa đúng — thao tác pop_back() chính là bước Hoàn tác (Unchoose) trong quay lui."
+/>

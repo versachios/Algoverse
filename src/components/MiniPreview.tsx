@@ -46,6 +46,14 @@ const PREVIEW_INPUTS: Record<string, number[]> = {
   "recursion-backtracking": [4],
   stack: [1, 10, 1, 20, 1, 30, 2, 0, 1, 40],
   "big-o-playground": [20],
+  "monotonic-stack": [2, 5, 3, 7, 1, 6],
+  "topo-sort": [0, 5, 5, 0, 1, 0, 0, 2, 0, 1, 3, 0, 2, 3, 0, 3, 4, 0],
+  kruskal: [0, 5, 6, 0, 1, 2, 0, 2, 4, 1, 2, 1, 1, 3, 3, 2, 4, 5, 3, 4, 2],
+  kmp: [3, 1, 2, 1, 1, 2, 3, 1, 2, 1, 2],
+  "subsets-backtracking": [1, 2, 3],
+  "coin-change": [7, 1, 3, 4],
+  prim: [0, 5, 6, 0, 1, 2, 0, 2, 4, 1, 2, 1, 1, 3, 3, 2, 4, 5, 3, 4, 2],
+  "floyd-warshall": [4, 0, 1, 3, 0, 3, 7, 1, 0, 8, 1, 2, 2, 2, 0, 5, 2, 3, 1, 3, 0, 2],
 };
 
 function renderMiniStep(step: AlgorithmStep) {

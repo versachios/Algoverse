@@ -1,0 +1,46 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Sắp xếp Topo giải bài toán phụ thuộc: làm việc A trước mới được làm việc B, đồng thời phát hiện ngay nếu đồ thị bị vòng lặp phụ thuộc (chu trình).*
+
+## Bài toán
+
+Cho đồ thị có hướng gồm `n` đỉnh và `m` cạnh `(u → v)` biểu diễn điều kiện **công việc `u` phải hoàn thành trước công việc `v`**. Hãy tìm một thứ tự thực hiện hợp lệ cho tất cả công việc.
+
+## Ý tưởng (Thuật toán Kahn — BFS)
+
+1. Tính **bậc vào (`indegree[v]`)** — số công việc cần xong trước `v`.
+2. Đưa mọi đỉnh có `indegree == 0` vào hàng đợi `queue` (không phụ thuộc ai).
+3. Lặp: lấy `u` từ `queue`, ghi vào kết quả, giảm `indegree[v]` của mọi đỉnh kề `v`. Nếu `indegree[v]` chạm `0`, đẩy `v` vào `queue`.
+
+Nếu cuối cùng số đỉnh xếp được **nhỏ hơn `n`**, chắc chắn đồ thị chứa **chu trình** và không tồn tại thứ tự Topo.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Thời gian", "O(V + E)", "Duyệt qua mỗi đỉnh và mỗi cạnh có hướng đúng một lần"],
+    ["Không gian", "O(V)", "Lưu mảng bậc vào indeg[] và hàng đợi queue"],
+    ["Điều kiện", "DAG", "Chỉ tồn tại trên đồ thị có hướng không chu trình"],
+  ]}
+/>
+
+## Ứng dụng
+
+- Lên lịch biên dịch module, quản lý phụ thuộc gói phần mềm.
+- Xác định thứ tự tính **Quy hoạch động trên DAG** (DP on DAG).
+- Kiểm tra chu trình trong đồ thị có hướng.
+
+<Quiz
+  question="Khi kết thúc thuật toán Kahn, dấu hiệu nào cho biết đồ thị có hướng chứa chu trình?"
+  options={[
+    "Có đỉnh có bậc vào ban đầu lớn hơn 1",
+    "Số lượng đỉnh trong kết quả Topo nhỏ hơn tổng số đỉnh V",
+    "Hàng đợi ban đầu có nhiều hơn 1 đỉnh",
+    "Đồ thị có nhiều hơn V cạnh",
+  ]}
+  answer={1}
+  correctNote="Đúng — các đỉnh nằm trong hoặc phụ thuộc vào chu trình không bao giờ có bậc vào giảm về 0."
+  incorrectNote="Chưa đúng — khi có chu trình, hàng đợi sẽ cạn trước khi thăm hết V đỉnh."
+/>

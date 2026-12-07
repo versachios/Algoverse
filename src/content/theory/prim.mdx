@@ -1,0 +1,40 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Nếu Kruskal nhặt các cạnh rẻ nhất trên toàn đồ thị, thì Prim nuôi lớn một cây khung duy nhất từ đỉnh xuất phát — luôn kéo thêm đỉnh gần nhất ở biên.*
+
+## Bài toán
+
+Cho đồ thị vô hướng liên thông có trọng số và đỉnh bắt đầu `S`. Tìm **Cây khung nhỏ nhất (MST)** nối tất cả `n` đỉnh với tổng trọng số nhỏ nhất.
+
+## Ý tưởng
+
+1. Duy trì tập đỉnh đã nằm trong cây khung `inMST[]` và hàng đợi ưu tiên **Min-Heap** lưu các cạnh nối từ cây hiện tại ra ngoài.
+2. Bắt đầu từ đỉnh `S`, đẩy các cạnh kề của `S` vào Min-Heap.
+3. Mỗi bước lấy cạnh `(w, u)` có trọng số `w` nhỏ nhất:
+   - Nếu `u` đã thuộc cây khung → bỏ qua.
+   - Ngược lại → đưa `u` vào cây khung, cộng `w` vào kết quả và đẩy các cạnh kề chưa thăm của `u` vào Min-Heap.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Prim + Min-Heap", "O((V + E) log V)", "Tương tự cấu trúc Dijkstra nhưng lưu trọng số cạnh thay vì tổng từ nguồn"],
+    ["Prim mảng (đồ thị dày)", "O(V²)", "Tốt hơn Kruskal khi E ≈ V²"],
+    ["Bộ nhớ", "O(V + E)", "Danh sách kề và Min-Heap"],
+  ]}
+/>
+
+<Quiz
+  question="Điểm khác biệt chính giữa Prim và Dijkstra trong cách dùng Min-Heap là gì?"
+  options={[
+    "Prim không dùng Min-Heap",
+    "Dijkstra ưu tiên theo tổng khoảng cách từ nguồn dist[v], còn Prim ưu tiên theo trọng số riêng của cạnh nối vào cây",
+    "Prim chỉ chạy trên đồ thị có hướng",
+    "Dijkstra tìm cây khung nhỏ nhất",
+  ]}
+  answer={1}
+  correctNote="Chính xác — Prim chỉ quan tâm chi phí ngắn nhất để nối thêm một đỉnh mới vào cây khung hiện tại."
+  incorrectNote="Chưa đúng — hãy so sánh khóa sắp xếp trong Min-Heap của hai thuật toán."
+/>

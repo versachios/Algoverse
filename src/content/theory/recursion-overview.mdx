@@ -1,0 +1,26 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Đệ quy chia bài toán lớn thành bài toán con cùng cấu trúc cho đến khi chạm điều kiện dừng; còn Quay lui (Backtracking) là đệ quy có bước "hoàn tác" để dò mọi nhánh khả dĩ.*
+
+## Ba thành phần của một hàm Đệ quy
+
+1. **Base Case (Điều kiện dừng):** Trường hợp nhỏ nhất có thể giải trực tiếp mà không gọi đệ quy nữa (ví dụ `n == 1` trong Tháp Hà Nội).
+2. **Lời gọi thu nhỏ (Recursive Step):** Đưa bài toán kích thước `n` về kích thước nhỏ hơn (`n - 1`, `n / 2`).
+3. **Ngăn xếp gọi hàm (Call Stack):** Mỗi lời gọi được lưu trạng thái lên Call Stack và trả ngược về theo nguyên tắc LIFO.
+
+## Từ Đệ quy sang Quay lui (Backtracking)
+
+Khi bài toán yêu cầu liệt kê cấu hình hoặc tìm cách xếp đặt hợp lệ (như **N-Queens**, **Sinh tập con**), ta mở rộng đệ quy theo khung **Chọn → Đi sâu → Hoàn tác**:
+
+- Thử chọn một ứng viên hợp lệ và ghi vào trạng thái hiện tại.
+- Gọi đệ quy giải tiếp phần còn lại.
+- Rút lại lựa chọn vừa thử để nhường chỗ cho nhánh tiếp theo.
+
+<ComplexityTable
+  headers={["Bài toán trong nhóm", "Mô hình", "Độ phức tạp"]}
+  rows={[
+    ["Tháp Hà Nội", "Đệ quy nhị phân 2 nhánh", "O(2ⁿ − 1)"],
+    ["Sinh tập con (Subsets)", "Quay lui chọn / bỏ", "O(n · 2ⁿ)"],
+    ["N-Queens", "Quay lui kết hợp cắt tỉa", "Nhỏ hơn n! nhờ loại nhánh vi phạm"],
+  ]}
+/>

@@ -1,0 +1,46 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Kruskal tham lam chọn từng cạnh rẻ nhất mà không tạo thành vòng khép kín — kết hợp hoàn hảo với cấu trúc Union-Find (DSU).*
+
+## Bài toán
+
+Cho đồ thị vô hướng liên thông gồm `n` đỉnh và `m` cạnh có trọng số. Hãy chọn ra `n - 1` cạnh kết nối toàn bộ `n` đỉnh sao cho **tổng trọng số là nhỏ nhất** (Minimum Spanning Tree — MST).
+
+## Ý tưởng
+
+1. **Sắp xếp** toàn bộ `m` cạnh theo trọng số `w` tăng dần.
+2. Khởi tạo **DSU (Disjoint Set Union)** với mỗi đỉnh là một thành phần riêng.
+3. Duyệt từng cạnh `(u, v, w)`:
+   - Nếu `find(u) != find(v)`: hai đỉnh chưa liên thông → **chấp nhận cạnh** vào MST và `unite(u, v)`.
+   - Ngược lại: bỏ qua để tránh tạo chu trình.
+4. Dừng ngay khi đã chọn đủ `n - 1` cạnh.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Sắp xếp cạnh", "O(E log E)", "Bước tốn thời gian nhất của Kruskal"],
+    ["Kiểm tra DSU", "O(E · α(V))", "Gần như O(1) mỗi cạnh nhờ nén đường đi + gộp theo hạng"],
+    ["Tổng thời gian", "O(E log E)", "Rất hiệu quả với đồ thị thưa; đồ thị dày có thể dùng Prim"],
+  ]}
+/>
+
+## Ứng dụng
+
+- Thiết kế mạng lưới đường cáp, ống nước, lưới điện với chi phí thấp nhất.
+- Phân cụm dữ liệu (Single-Linkage Clustering) và bài toán cây khung bottleneck.
+
+<Quiz
+  question="Trong thuật toán Kruskal, cấu trúc dữ liệu DSU (Union-Find) được dùng để làm gì?"
+  options={[
+    "Sắp xếp trọng số các cạnh theo thứ tự giảm dần",
+    "Kiểm tra nhanh hai đầu mút của một cạnh có thuộc cùng thành phần liên thông hay không (tránh chu trình)",
+    "Tìm đường đi ngắn nhất từ một đỉnh nguồn",
+    "Đếm bậc vào của mỗi đỉnh",
+  ]}
+  answer={1}
+  correctNote="Chính xác — find(u) == find(v) nghĩa là thêm cạnh (u, v) sẽ tạo thành chu trình."
+  incorrectNote="Chưa đúng — DSU giúp kiểm tra liên thông và gộp hai cây thành phần trong O(α(n))."
+/>

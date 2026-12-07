@@ -1,0 +1,3010 @@
+diff --git a/src/algorithms/catalogue.ts b/src/algorithms/catalogue.ts
+index 76210a0..fe20216 100644
+--- a/src/algorithms/catalogue.ts
++++ b/src/algorithms/catalogue.ts
+@@ -58,6 +58,7 @@ export const catalogue: CatalogueEntry[] = [
+       { slug: "linked-list", name: "Linked List", ready: true },
+     ],
+   },
++  { slug: "monotonic-stack", name: "Monotonic Stack (Ngăn xếp đơn điệu)", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
+   { slug: "union-find", name: "Union-Find / DSU", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
+   { slug: "bst", name: "Binary Search Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
+   { slug: "avl-tree", name: "AVL Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
+@@ -96,8 +97,21 @@ export const catalogue: CatalogueEntry[] = [
+       { slug: "heap-sort", name: "Heap Sort", ready: true },
+     ],
+   },
+-  { slug: "recursion-backtracking", name: "Recursion & Backtracking", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
+-  { slug: "tower-of-hanoi", name: "Tháp Hà Nội (Tower of Hanoi)", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
++  {
++    slug: "recursion",
++    name: "Đệ quy & Quay lui",
++    group: "Sorting",
++    category: "Giải thuật",
++    level: "Cơ bản",
++    renderMode: "3d",
++    ready: true,
++    previewSlug: "tower-of-hanoi",
++    subLessons: [
++      { slug: "tower-of-hanoi", name: "Tháp Hà Nội (Tower of Hanoi)", ready: true },
++      { slug: "recursion-backtracking", name: "N-Queens (Quay lui)", ready: true },
++      { slug: "subsets-backtracking", name: "Sinh tập con (Quay lui)", ready: true },
++    ],
++  },
+ 
+   // ---- Giải thuật: Tìm kiếm ----
+   { slug: "linear-search", name: "Linear Search", group: "Searching", category: "Giải thuật", level: "Cơ bản", renderMode: "2.5d", ready: true },
+@@ -123,11 +137,16 @@ export const catalogue: CatalogueEntry[] = [
+   { slug: "sliding-window", name: "Sliding Window", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
+   { slug: "kadane", name: "Kadane's Algorithm", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
+   { slug: "prefix-sum", name: "Prefix Sum / Difference Array", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
++  { slug: "kmp", name: "KMP — Khớp mẫu chuỗi (Prefix Function)", group: "Two Pointers", category: "Giải thuật", level: "Olympiad", renderMode: "2.5d", ready: true },
+ 
+   // ---- Giải thuật: Đồ thị ----
+   { slug: "bfs", name: "BFS — Duyệt theo bề rộng", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+   { slug: "dfs", name: "DFS — Duyệt theo chiều sâu", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+   { slug: "dijkstra", name: "Dijkstra (Đường đi ngắn nhất)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
++  { slug: "topo-sort", name: "Topological Sort (Kahn BFS)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
++  { slug: "kruskal", name: "Kruskal — Cây khung nhỏ nhất (MST)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
++  { slug: "prim", name: "Prim — Cây khung nhỏ nhất (MST)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
++  { slug: "floyd-warshall", name: "Floyd-Warshall — Mọi cặp đỉnh", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+ 
+   // ---- Giải thuật: Quy hoạch động ----
+   {
+@@ -140,6 +159,7 @@ export const catalogue: CatalogueEntry[] = [
+     ready: true,
+     previewSlug: "knapsack",
+     subLessons: [
++      { slug: "coin-change", name: "Coin Change — Đổi tiền tối thiểu", ready: true },
+       { slug: "lis", name: "LIS — Dãy con tăng dài nhất", ready: true },
+       { slug: "lcs", name: "LCS — Dãy con chung dài nhất", ready: true },
+       { slug: "knapsack", name: "0/1 Knapsack", ready: true },
+diff --git a/src/algorithms/coin-change.ts b/src/algorithms/coin-change.ts
+new file mode 100644
+index 0000000..4d5a057
+--- /dev/null
++++ b/src/algorithms/coin-change.ts
+@@ -0,0 +1,116 @@
++import type { AlgorithmModule, AlgorithmStep, GridCellRole } from "./types";
++
++export const code = `#include <vector>
++// Đổi tiền tối thiểu: dp[s] = số đồng xu ít nhất để tạo tổng s
++int coinChange(int S, const vector<int>& coins) {
++    const int INF = 1e9;
++    vector<int> dp(S + 1, INF);
++    dp[0] = 0;
++    for (int s = 1; s <= S; s++) {
++        for (int c : coins) {
++            if (s - c >= 0 && dp[s - c] + 1 < dp[s])
++                dp[s] = dp[s - c] + 1;
++        }
++    }
++    return dp[S] >= INF ? -1 : dp[S];
++}`;
++
++const INF_DISPLAY = 99;
++
++function snap(
++  row: number[],
++  explanation: string,
++  codeLine: number,
++  cellStates: Record<string, GridCellRole> = {},
++  stats?: Record<string, number>
++): AlgorithmStep {
++  return {
++    kind: "grid",
++    grid: [[...row]],
++    cellStates,
++    highlights: [],
++    codeLine,
++    explanation,
++    stats,
++  };
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const S = Math.min(12, Math.max(2, Math.round(input[0] ?? 8)));
++  const coins = input
++    .slice(1)
++    .map((x) => Math.round(x))
++    .filter((x) => x > 0 && x <= S);
++  const usedCoins = coins.length > 0 ? coins : [1, 3, 4];
++
++  const dp = new Array<number>(S + 1).fill(INF_DISPLAY);
++  dp[0] = 0;
++  const key = (c: number) => `0-${c}`;
++
++  yield snap(
++    dp,
++    `Khởi tạo dp[0] = 0, các tổng s = 1..${S} đặt = 99 (vô cùng). Mệnh giá xu: [${usedCoins.join(", ")}].`,
++    5,
++    { [key(0)]: "filled" },
++    { "Mục tiêu S": S }
++  );
++
++  for (let s = 1; s <= S; s++) {
++    yield snap(
++      dp,
++      `Tính số xu ít nhất để đổi tổng s = ${s}.`,
++      7,
++      { [key(s)]: "computing" },
++      { "Tổng đang xét": s }
++    );
++
++    for (const c of usedCoins) {
++      if (s - c >= 0) {
++        const cand = dp[s - c] + 1;
++        const improved = cand < dp[s];
++        yield snap(
++          dp,
++          `Thử dùng xu ${c}: từ dp[${s - c}] = ${dp[s - c]} → cần ${cand} xu${
++            improved ? ` (tốt hơn ${dp[s]} → cập nhật!)` : " (không tối ưu hơn)"
++          }.`,
++          9,
++          { [key(s)]: "computing", [key(s - c)]: "source" },
++          { "Tổng đang xét": s, "Xu thử": c }
++        );
++        if (improved) dp[s] = cand;
++      }
++    }
++
++    yield snap(
++      dp,
++      `Chốt dp[${s}] = ${dp[s] >= INF_DISPLAY ? "không đổi được" : dp[s]}.`,
++      10,
++      { [key(s)]: "filled" },
++      { "Tổng đang xét": s }
++    );
++  }
++
++  yield snap(
++    dp,
++    dp[S] >= INF_DISPLAY
++      ? `Hoàn tất: Không thể đổi được tổng ${S} từ các xu [${usedCoins.join(", ")}].`
++      : `Hoàn tất! Số xu ít nhất để tạo tổng ${S} là dp[${S}] = ${dp[S]}.`,
++    13,
++    { [key(S)]: "filled" },
++    { "Đáp án dp[S]": dp[S] >= INF_DISPLAY ? -1 : dp[S] }
++  );
++}
++
++export const coinChange: AlgorithmModule = {
++  meta: {
++    slug: "coin-change",
++    name: "Coin Change (Đổi tiền tối thiểu)",
++    group: "DP",
++    level: "Cấp 2 - Cấp 3",
++    renderMode: "3d",
++    summary:
++      "Quy hoạch động 1D kinh điển: tìm số đồng xu ít nhất để ghép thành tổng S bằng công thức dp[s] = min(dp[s - c] + 1).",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/floyd-warshall.ts b/src/algorithms/floyd-warshall.ts
+new file mode 100644
+index 0000000..cb6277d
+--- /dev/null
++++ b/src/algorithms/floyd-warshall.ts
+@@ -0,0 +1,118 @@
++import type { AlgorithmModule, AlgorithmStep, GridCellRole } from "./types";
++
++export const code = `// Floyd-Warshall: đường đi ngắn nhất giữa MỌI cặp đỉnh (i, j)
++for (int k = 0; k < n; k++) {          // đỉnh trung gian k
++    for (int i = 0; i < n; i++) {
++        for (int j = 0; j < n; j++) {
++            if (dist[i][k] + dist[k][j] < dist[i][j])
++                dist[i][j] = dist[i][k] + dist[k][j];
++        }
++    }
++}`;
++
++const INF_DIST = 99;
++
++function snap(
++  grid: number[][],
++  explanation: string,
++  codeLine: number,
++  cellStates: Record<string, GridCellRole>,
++  stats: Record<string, number>
++): AlgorithmStep {
++  return {
++    kind: "grid",
++    grid: grid.map((r) => [...r]),
++    cellStates,
++    highlights: [],
++    codeLine,
++    explanation,
++    stats,
++  };
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const n = Math.min(5, Math.max(3, Math.round(input[0] ?? 4)));
++  const rest = input.slice(1);
++  const dist: number[][] = Array.from({ length: n }, (_, i) =>
++    Array.from({ length: n }, (_, j) => (i === j ? 0 : INF_DIST))
++  );
++
++  for (let idx = 0; idx + 2 < rest.length; idx += 3) {
++    const u = Math.round(rest[idx]);
++    const v = Math.round(rest[idx + 1]);
++    const w = Math.max(1, Math.round(rest[idx + 2]));
++    if (u >= 0 && v >= 0 && u < n && v < n) {
++      dist[u][v] = Math.min(dist[u][v], w);
++    }
++  }
++
++  let updates = 0;
++  yield snap(
++    dist,
++    `Khởi tạo ma trận khoảng cách ${n}×${n} (99 biểu diễn chưa có đường đi trực tiếp).`,
++    1,
++    {},
++    { "Số đỉnh": n, "Số lần tối ưu": updates }
++  );
++
++  for (let k = 0; k < n; k++) {
++    yield snap(
++      dist,
++      `Xét đỉnh trung gian k = ${k}: kiểm tra xem đi vòng qua ${k} có ngắn hơn đường hiện tại không.`,
++      2,
++      { [`${k}-${k}`]: "source" },
++      { "Trung gian k": k, "Số lần tối ưu": updates }
++    );
++
++    for (let i = 0; i < n; i++) {
++      if (i === k || dist[i][k] >= INF_DIST) continue;
++      for (let j = 0; j < n; j++) {
++        if (j === k || i === j || dist[k][j] >= INF_DIST) continue;
++        const viaK = dist[i][k] + dist[k][j];
++        if (viaK < dist[i][j]) {
++          const old = dist[i][j];
++          dist[i][j] = viaK;
++          updates++;
++          yield snap(
++            dist,
++            `Cập nhật dist[${i}][${j}] qua k=${k}: ${dist[i][k]} + ${dist[k][j]} = ${viaK} (tốt hơn ${old}).`,
++            6,
++            {
++              [`${i}-${j}`]: "computing",
++              [`${i}-${k}`]: "source",
++              [`${k}-${j}`]: "source",
++            },
++            { "Trung gian k": k, "Số lần tối ưu": updates }
++          );
++        }
++      }
++    }
++  }
++
++  const filled: Record<string, GridCellRole> = {};
++  for (let i = 0; i < n; i++) {
++    for (let j = 0; j < n; j++) filled[`${i}-${j}`] = "filled";
++  }
++
++  yield snap(
++    dist,
++    `Hoàn tất Floyd-Warshall O(V³): đã tính xong khoảng cách ngắn nhất cho mọi cặp đỉnh.`,
++    8,
++    filled,
++    { "Số đỉnh": n, "Số lần tối ưu": updates }
++  );
++}
++
++export const floydWarshall: AlgorithmModule = {
++  meta: {
++    slug: "floyd-warshall",
++    name: "Floyd-Warshall (Mọi cặp đỉnh)",
++    group: "Graph",
++    level: "Olympiad",
++    renderMode: "3d",
++    summary:
++      "Tìm đường đi ngắn nhất giữa mọi cặp đỉnh (All-Pairs Shortest Path) trong O(V³) bằng Quy hoạch động trên ma trận.",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/index.ts b/src/algorithms/index.ts
+index 92a47dc..8a652b9 100644
+--- a/src/algorithms/index.ts
++++ b/src/algorithms/index.ts
+@@ -37,6 +37,14 @@ import { stackAlg } from "./stack";
+ import { queueAlg } from "./queue";
+ import { linkedListAlg } from "./linked-list";
+ import { bigOPlayground } from "./big-o-playground";
++import { monotonicStack } from "./monotonic-stack";
++import { topoSort } from "./topo-sort";
++import { kruskal } from "./kruskal";
++import { kmp } from "./kmp";
++import { subsetsBacktracking } from "./subsets-backtracking";
++import { coinChange } from "./coin-change";
++import { prim } from "./prim";
++import { floydWarshall } from "./floyd-warshall";
+ import type { AlgorithmModule } from "./types";
+ 
+ export const algorithmRegistry: Record<string, AlgorithmModule> = {
+@@ -79,6 +87,14 @@ export const algorithmRegistry: Record<string, AlgorithmModule> = {
+   queue: queueAlg,
+   "linked-list": linkedListAlg,
+   "big-o-playground": bigOPlayground,
++  "monotonic-stack": monotonicStack,
++  "topo-sort": topoSort,
++  kruskal,
++  kmp,
++  "subsets-backtracking": subsetsBacktracking,
++  "coin-change": coinChange,
++  prim,
++  "floyd-warshall": floydWarshall,
+ };
+ 
+ export function getAlgorithm(slug: string): AlgorithmModule {
+diff --git a/src/algorithms/kmp.ts b/src/algorithms/kmp.ts
+new file mode 100644
+index 0000000..f8994a5
+--- /dev/null
++++ b/src/algorithms/kmp.ts
+@@ -0,0 +1,151 @@
++import type { AlgorithmModule, AlgorithmStep, IndexHighlight } from "./types";
++
++export const code = `// Knuth-Morris-Pratt (KMP): tìm chuỗi mẫu P trong văn bản T
++vector<int> kmpSearch(const vector<int>& T, const vector<int>& P) {
++    int m = P.size(), n = T.size();
++    vector<int> pi(m, 0), matches;
++    for (int i = 1, j = 0; i < m; i++) {
++        while (j > 0 && P[i] != P[j]) j = pi[j - 1];
++        if (P[i] == P[j]) j++;
++        pi[i] = j;
++    }
++    for (int i = 0, j = 0; i < n; i++) {
++        while (j > 0 && T[i] != P[j]) j = pi[j - 1]; // lùi j nhờ bảng pi
++        if (T[i] == P[j]) j++;
++        if (j == m) { matches.push_back(i - m + 1); j = pi[j - 1]; }
++    }
++    return matches;
++}`;
++
++function parseInput(input: number[]): { pat: number[]; text: number[] } {
++  const m = Math.min(6, Math.max(2, Math.round(input[0] ?? 3)));
++  const rest = input.slice(1);
++  const pat = rest.slice(0, m);
++  const text = rest.slice(m);
++  return {
++    pat: pat.length > 0 ? pat : [1, 2, 1],
++    text: text.length > 0 ? text : [1, 2, 3, 1, 2, 1, 2, 1],
++  };
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const { pat, text } = parseInput(input);
++  const m = pat.length;
++  const n = text.length;
++
++  // Build LPS / pi table
++  const pi = new Array<number>(m).fill(0);
++  for (let i = 1, len = 0; i < m; i++) {
++    while (len > 0 && pat[i] !== pat[len]) len = pi[len - 1];
++    if (pat[i] === pat[len]) len++;
++    pi[i] = len;
++  }
++
++  const matches: number[] = [];
++
++  const snap = (
++    i: number,
++    j: number,
++    codeLine: number,
++    explanation: string,
++    roleA: "comparing" | "sorted" | "swapping" = "comparing"
++  ): AlgorithmStep => {
++    const hlA: IndexHighlight[] =
++      i >= 0 && i < n ? [{ index: i, role: roleA, label: `i=${i}` }] : [];
++    const hlB: IndexHighlight[] =
++      j >= 0 && j < m ? [{ index: j, role: roleA, label: `j=${j}` }] : [];
++
++    return {
++      kind: "dual-array",
++      arrayA: text,
++      arrayB: pat,
++      highlightsA: hlA,
++      highlightsB: hlB,
++      labelA: "Văn bản T",
++      labelB: "Mẫu P",
++      result: [...pi],
++      resultLabel: `Bảng prefix π[] (đã khớp: ${matches.length} vị trí)`,
++      highlights: [],
++      codeLine,
++      explanation,
++      stats: { "Số lần khớp": matches.length, "Độ dài P": m },
++    };
++  };
++
++  yield snap(
++    0,
++    0,
++    4,
++    `Tính sẵn bảng prefix π = [${pi.join(", ")}] cho mẫu P. Bắt đầu đối chiếu từ i=0, j=0.`
++  );
++
++  let j = 0;
++  for (let i = 0; i < n; i++) {
++    yield snap(
++      i,
++      j,
++      10,
++      `So sánh T[${i}] = ${text[i]} với P[${j}] = ${pat[j]}.`
++    );
++
++    while (j > 0 && text[i] !== pat[j]) {
++      const nextJ = pi[j - 1];
++      yield snap(
++        i,
++        j,
++        10,
++        `Không khớp (${text[i]} ≠ ${pat[j]}): thay vì quay lại đầu, KMP nhảy j từ ${j} về π[${j - 1}] = ${nextJ}.`,
++        "swapping"
++      );
++      j = nextJ;
++    }
++
++    if (text[i] === pat[j]) {
++      j++;
++      yield snap(
++        i,
++        Math.min(j - 1, m - 1),
++        11,
++        `Khớp ký tự ${text[i]}! Tăng j lên ${j}.`,
++        "sorted"
++      );
++    }
++
++    if (j === m) {
++      const startPos = i - m + 1;
++      matches.push(startPos);
++      const nextJ = pi[j - 1];
++      yield snap(
++        i,
++        m - 1,
++        12,
++        `Tìm thấy mẫu P xuất hiện tại vị trí bắt đầu ${startPos}! Tiếp tục đặt j = π[${j - 1}] = ${nextJ}.`,
++        "sorted"
++      );
++      j = nextJ;
++    }
++  }
++
++  yield snap(
++    -1,
++    -1,
++    14,
++    `Hoàn tất KMP trong O(n + m): tìm thấy ${matches.length} vị trí khớp${
++      matches.length > 0 ? ` tại [${matches.join(", ")}]` : ""
++    }.`
++  );
++}
++
++export const kmp: AlgorithmModule = {
++  meta: {
++    slug: "kmp",
++    name: "KMP — Khớp mẫu chuỗi (Prefix Function)",
++    group: "Two Pointers",
++    level: "Olympiad",
++    renderMode: "2.5d",
++    summary:
++      "Tìm mọi vị trí xuất hiện của chuỗi mẫu P trong văn bản T trong thời gian tuyến tính O(n + m) nhờ bảng π[].",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/kruskal.ts b/src/algorithms/kruskal.ts
+new file mode 100644
+index 0000000..9cdd4fe
+--- /dev/null
++++ b/src/algorithms/kruskal.ts
+@@ -0,0 +1,147 @@
++import type { AlgorithmModule, AlgorithmStep, GraphNodeRole } from "./types";
++
++export const code = `#include <algorithm>
++#include <vector>
++// Thuật toán Kruskal tìm Cây khung nhỏ nhất (MST)
++int kruskal(int n, vector<Edge>& edges) {
++    sort(edges.begin(), edges.end()); // sắp xếp cạnh theo trọng số tăng dần
++    DSU dsu(n);
++    int mstWeight = 0, used = 0;
++    for (auto& e : edges) {
++        if (dsu.unite(e.u, e.v)) {    // chưa liên thông -> không tạo chu trình
++            mstWeight += e.w;
++            if (++used == n - 1) break;
++        }
++    }
++    return mstWeight;
++}`;
++
++interface WeightedEdge {
++  from: number;
++  to: number;
++  weight: number;
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const numNodes = Math.min(10, Math.max(2, Math.round(input[1] ?? 6)));
++  const rest = input.slice(3);
++  const edges: WeightedEdge[] = [];
++  for (let i = 0; i + 2 < rest.length; i += 3) {
++    const u = Math.round(rest[i]);
++    const v = Math.round(rest[i + 1]);
++    const w = Math.max(1, Math.round(rest[i + 2]));
++    if (u < 0 || v < 0 || u >= numNodes || v >= numNodes || u === v) continue;
++    edges.push({ from: u, to: v, weight: w });
++  }
++
++  const nodes: Record<string, { id: string; label: string }> = {};
++  for (let i = 0; i < numNodes; i++) {
++    nodes[String(i)] = { id: String(i), label: String(i) };
++  }
++
++  const parent = Array.from({ length: numNodes }, (_, i) => i);
++  const find = (x: number): number => {
++    while (parent[x] !== x) {
++      parent[x] = parent[parent[x]];
++      x = parent[x];
++    }
++    return x;
++  };
++
++  const accepted: WeightedEdge[] = [];
++  const nodeStates: Record<string, GraphNodeRole> = {};
++  for (let i = 0; i < numNodes; i++) nodeStates[String(i)] = "idle";
++
++  const makeEdgesData = (list: WeightedEdge[]) =>
++    list.map((e) => ({ from: String(e.from), to: String(e.to), weight: e.weight }));
++
++  const snap = (
++    shownEdges: WeightedEdge[],
++    codeLine: number,
++    explanation: string,
++    totalWeight: number,
++    edgeHighlight: [string, string] | null = null
++  ): AlgorithmStep => ({
++    kind: "graph",
++    nodes,
++    edges: makeEdgesData(shownEdges),
++    dist: {},
++    nodeStates: { ...nodeStates },
++    edgeHighlight,
++    showWeights: true,
++    showDist: false,
++    highlights: [],
++    codeLine,
++    explanation,
++    stats: { "Tổng trọng số": totalWeight, "Cạnh MST": accepted.length },
++  });
++
++  yield snap(
++    edges,
++    4,
++    `Khởi tạo Kruskal trên ${numNodes} đỉnh, ${edges.length} cạnh. Sắp xếp các cạnh theo trọng số tăng dần.`,
++    0
++  );
++
++  const sorted = [...edges].sort((a, b) => a.weight - b.weight);
++  let totalWeight = 0;
++
++  for (const e of sorted) {
++    const ru = find(e.from);
++    const rv = find(e.to);
++
++    yield snap(
++      [...accepted, e],
++      8,
++      `Xét cạnh (${e.from} — ${e.to}) trọng số ${e.weight}. Kiểm tra DSU: find(${e.from})=${ru}, find(${e.to})=${rv}.`,
++      totalWeight,
++      [String(e.from), String(e.to)]
++    );
++
++    if (ru !== rv) {
++      parent[ru] = rv;
++      accepted.push(e);
++      totalWeight += e.weight;
++      nodeStates[String(e.from)] = "settled";
++      nodeStates[String(e.to)] = "settled";
++
++      yield snap(
++        accepted,
++        9,
++        `Chấp nhận cạnh (${e.from} — ${e.to}, w=${e.weight}) vào Cây khung nhỏ nhất! Tổng mới = ${totalWeight}.`,
++        totalWeight,
++        [String(e.from), String(e.to)]
++      );
++
++      if (accepted.length === numNodes - 1) break;
++    } else {
++      yield snap(
++        accepted,
++        8,
++        `Bỏ qua cạnh (${e.from} — ${e.to}, w=${e.weight}) vì hai đỉnh đã cùng thành phần liên thông (tránh chu trình).`,
++        totalWeight
++      );
++    }
++  }
++
++  yield snap(
++    accepted,
++    13,
++    `Hoàn tất Kruskal! Cây khung nhỏ nhất gồm ${accepted.length} cạnh với tổng trọng số = ${totalWeight}.`,
++    totalWeight
++  );
++}
++
++export const kruskal: AlgorithmModule = {
++  meta: {
++    slug: "kruskal",
++    name: "Kruskal — Cây khung nhỏ nhất (MST)",
++    group: "Graph",
++    level: "Olympiad",
++    renderMode: "3d",
++    summary:
++      "Tìm cây khung nhỏ nhất trên đồ thị vô hướng có trọng số bằng cách sắp xếp cạnh tăng dần và gộp DSU.",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/monotonic-stack.ts b/src/algorithms/monotonic-stack.ts
+new file mode 100644
+index 0000000..ab3903c
+--- /dev/null
++++ b/src/algorithms/monotonic-stack.ts
+@@ -0,0 +1,124 @@
++import type { AlgorithmModule, AlgorithmStep, LinearStructItem } from "./types";
++
++export const code = `#include <stack>
++#include <vector>
++// Tìm phần tử lớn hơn gần nhất bên phải (Next Greater Element)
++vector<int> nextGreater(const vector<int>& a) {
++    int n = a.size();
++    vector<int> ans(n, -1);
++    stack<int> st; // lưu chỉ số, giữ a[st] giảm dần
++    for (int i = 0; i < n; i++) {
++        while (!st.empty() && a[st.top()] < a[i]) {
++            ans[st.top()] = a[i];
++            st.pop(); // loại phần tử nhỏ hơn a[i]
++        }
++        st.push(i);   // đẩy i vào stack đơn điệu
++    }
++    return ans;
++}`;
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const arr = input.slice(0, 12);
++  const stack: { idx: number; val: number }[] = [];
++  const ans = new Array<number>(arr.length).fill(-1);
++  let pops = 0;
++
++  const snap = (
++    operationLabel: string,
++    codeLine: number,
++    explanation: string,
++    activeIdx = -1,
++    removingTop = false
++  ): AlgorithmStep => {
++    const items: LinearStructItem[] = stack.map((entry, pos) => ({
++      id: `ms-${entry.idx}`,
++      value: entry.val,
++      role:
++        removingTop && pos === stack.length - 1
++          ? "removed"
++          : pos === stack.length - 1
++          ? "active"
++          : "idle",
++      pointerLabel:
++        pos === stack.length - 1 ? `TOP (i=${entry.idx})` : `i=${entry.idx}`,
++    }));
++    return {
++      kind: "linear-struct",
++      variant: "stack",
++      items,
++      operationLabel,
++      highlights: [],
++      codeLine,
++      explanation,
++      stats: {
++        "Kích thước": stack.length,
++        "Lần pop": pops,
++        ...(activeIdx >= 0 ? { "Đang xét": arr[activeIdx] } : {}),
++      },
++    };
++  };
++
++  yield snap(
++    "Khởi tạo",
++    6,
++    `Khởi tạo Monotonic Stack rỗng để tìm phần tử lớn hơn bên phải cho ${arr.length} số [${arr.join(", ")}].`
++  );
++
++  for (let i = 0; i < arr.length; i++) {
++    const cur = arr[i];
++    yield snap(
++      `Xét a[${i}] = ${cur}`,
++      7,
++      `Duyệt tới a[${i}] = ${cur}. Kiểm tra đỉnh stack xem có phần tử nào nhỏ hơn ${cur} không.`,
++      i
++    );
++
++    while (stack.length > 0 && stack[stack.length - 1].val < cur) {
++      const top = stack[stack.length - 1];
++      yield snap(
++        `NGE(${top.val}) = ${cur}`,
++        9,
++        `Đỉnh stack ${top.val} < ${cur} → phần tử lớn hơn bên phải của a[${top.idx}] = ${top.val} là ${cur}.`,
++        i,
++        true
++      );
++      ans[top.idx] = cur;
++      stack.pop();
++      pops++;
++      yield snap(
++        `Pop ${top.val}`,
++        10,
++        `Đã pop ${top.val} khỏi stack để duy trì tính đơn điệu giảm từ đáy lên đỉnh.`,
++        i
++      );
++    }
++
++    stack.push({ idx: i, val: cur });
++    yield snap(
++      `Push ${cur}`,
++      12,
++      `Đẩy a[${i}] = ${cur} vào stack. Tổng độ phức tạp vẫn là O(n) vì mỗi phần tử vào/ra tối đa 1 lần.`,
++      i
++    );
++  }
++
++  yield snap(
++    `Xong: [${ans.join(", ")}]`,
++    14,
++    `Hoàn tất! Mảng Next Greater Element là [${ans.join(", ")}] (các phần tử còn lại trong stack có kết quả -1).`
++  );
++}
++
++export const monotonicStack: AlgorithmModule = {
++  meta: {
++    slug: "monotonic-stack",
++    name: "Monotonic Stack (Ngăn xếp đơn điệu)",
++    group: "Data Structures",
++    level: "Cấp 2 - Cấp 3",
++    renderMode: "2.5d",
++    summary:
++      "Duy trì thứ tự tăng hoặc giảm đơn điệu trong Stack để tìm phần tử lớn/nhỏ hơn gần nhất trong O(n).",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/prim.ts b/src/algorithms/prim.ts
+new file mode 100644
+index 0000000..da22035
+--- /dev/null
++++ b/src/algorithms/prim.ts
+@@ -0,0 +1,143 @@
++import type { AlgorithmModule, AlgorithmStep, GraphNodeRole } from "./types";
++
++export const code = `#include <queue>
++#include <vector>
++// Thuật toán Prim mở rộng Cây khung nhỏ nhất từ đỉnh nguồn S
++int prim(int n, int S, const vector<vector<pair<int,int>>>& adj) {
++    vector<bool> inMST(n, false);
++    priority_queue<tuple<int,int,int>, vector<tuple<int,int,int>>, greater<>> pq;
++    pq.push({0, S, -1}); // (trọng số, đỉnh, cha)
++    int total = 0;
++    while (!pq.empty()) {
++        auto [w, u, p] = pq.top(); pq.pop();
++        if (inMST[u]) continue;
++        inMST[u] = true;
++        total += w;
++        for (auto [v, cost] : adj[u])
++            if (!inMST[v]) pq.push({cost, v, u});
++    }
++    return total;
++}`;
++
++interface WeightedAdjEdge {
++  to: number;
++  w: number;
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const rawSource = Math.round(input[0] ?? 0);
++  const numNodes = Math.min(10, Math.max(2, Math.round(input[1] ?? 6)));
++  const source = Math.min(numNodes - 1, Math.max(0, rawSource));
++  const rest = input.slice(3);
++
++  const adj: WeightedAdjEdge[][] = Array.from({ length: numNodes }, () => []);
++  const allEdges: { from: number; to: number; w: number }[] = [];
++  for (let i = 0; i + 2 < rest.length; i += 3) {
++    const u = Math.round(rest[i]);
++    const v = Math.round(rest[i + 1]);
++    const w = Math.max(1, Math.round(rest[i + 2]));
++    if (u < 0 || v < 0 || u >= numNodes || v >= numNodes || u === v) continue;
++    adj[u].push({ to: v, w });
++    adj[v].push({ to: u, w });
++    allEdges.push({ from: u, to: v, w });
++  }
++
++  const nodes: Record<string, { id: string; label: string }> = {};
++  for (let i = 0; i < numNodes; i++) nodes[String(i)] = { id: String(i), label: String(i) };
++
++  const inMST = new Array<boolean>(numNodes).fill(false);
++  const nodeStates: Record<string, GraphNodeRole> = {};
++  for (let i = 0; i < numNodes; i++) nodeStates[String(i)] = "idle";
++
++  const mstEdges: { from: string; to: string; weight: number }[] = [];
++  let totalWeight = 0;
++
++  const snap = (
++    shownEdges: { from: string; to: string; weight: number }[],
++    codeLine: number,
++    explanation: string,
++    edgeHighlight: [string, string] | null = null
++  ): AlgorithmStep => ({
++    kind: "graph",
++    nodes,
++    edges: shownEdges,
++    dist: {},
++    nodeStates: { ...nodeStates },
++    edgeHighlight,
++    showWeights: true,
++    showDist: false,
++    highlights: [],
++    codeLine,
++    explanation,
++    stats: { "Tổng trọng số": totalWeight, "Cạnh MST": mstEdges.length },
++  });
++
++  yield snap(
++    allEdges.map((e) => ({ from: String(e.from), to: String(e.to), weight: e.w })),
++    7,
++    `Khởi tạo thuật toán Prim từ đỉnh nguồn ${source}.`,
++    null
++  );
++
++  const pq: { w: number; u: number; p: number }[] = [{ w: 0, u: source, p: -1 }];
++  nodeStates[String(source)] = "frontier";
++
++  while (pq.length > 0) {
++    pq.sort((a, b) => a.w - b.w);
++    const { w, u, p } = pq.shift()!;
++    if (inMST[u]) continue;
++
++    inMST[u] = true;
++    totalWeight += w;
++    if (p !== -1) {
++      mstEdges.push({ from: String(p), to: String(u), weight: w });
++    }
++    nodeStates[String(u)] = "current";
++
++    yield snap(
++      mstEdges,
++      12,
++      p === -1
++        ? `Thêm đỉnh nguồn ${u} vào cây khung.`
++        : `Lấy cạnh rẻ nhất (${p} — ${u}, w = ${w}) nối đỉnh ${u} vào cây khung! Tổng = ${totalWeight}.`,
++      p === -1 ? null : [String(p), String(u)]
++    );
++
++    for (const edge of adj[u]) {
++      if (!inMST[edge.to]) {
++        pq.push({ w: edge.w, u: edge.to, p: u });
++        if (nodeStates[String(edge.to)] === "idle") {
++          nodeStates[String(edge.to)] = "frontier";
++        }
++        yield snap(
++          mstEdges,
++          15,
++          `Đẩy ứng viên cạnh (${u} — ${edge.to}, w = ${edge.w}) vào Min-Heap.`,
++          [String(u), String(edge.to)]
++        );
++      }
++    }
++
++    nodeStates[String(u)] = u === source ? "source" : "settled";
++  }
++
++  yield snap(
++    mstEdges,
++    17,
++    `Hoàn tất Prim! Tổng trọng số Cây khung nhỏ nhất là ${totalWeight} (${mstEdges.length} cạnh).`
++  );
++}
++
++export const prim: AlgorithmModule = {
++  meta: {
++    slug: "prim",
++    name: "Prim — Cây khung nhỏ nhất (MST)",
++    group: "Graph",
++    level: "Olympiad",
++    renderMode: "3d",
++    summary:
++      "Mở rộng cây khung nhỏ nhất từ một đỉnh xuất phát bằng cách luôn chọn cạnh nhỏ nhất nối cây hiện tại ra đỉnh ngoài.",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/subsets-backtracking.ts b/src/algorithms/subsets-backtracking.ts
+new file mode 100644
+index 0000000..957779c
+--- /dev/null
++++ b/src/algorithms/subsets-backtracking.ts
+@@ -0,0 +1,107 @@
++import type { AlgorithmModule, AlgorithmStep, LinearStructItem } from "./types";
++
++export const code = `#include <vector>
++// Sinh mọi tập con của mảng a bằng Đệ quy Quay lui
++void backtrack(int idx, const vector<int>& a, vector<int>& cur) {
++    recordSubset(cur); // ghi nhận cấu hình hiện tại
++    for (int i = idx; i < (int)a.size(); i++) {
++        cur.push_back(a[i]);      // 1. Chọn a[i]
++        backtrack(i + 1, a, cur); // 2. Đi sâu nhánh con
++        cur.pop_back();           // 3. Hoàn tác (Unchoose)
++    }
++}`;
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const nums = input.slice(0, 4); // max 4 items -> 16 subsets, concise playback
++  const cur: { idx: number; val: number }[] = [];
++  let subsetCount = 0;
++
++  const snap = (
++    operationLabel: string,
++    codeLine: number,
++    explanation: string,
++    roleOverride: "idle" | "inserted" | "removed" | "active" = "idle"
++  ): AlgorithmStep => {
++    const items: LinearStructItem[] = cur.map((item, pos) => ({
++      id: `sub-${item.idx}-${pos}`,
++      value: item.val,
++      role:
++        pos === cur.length - 1
++          ? roleOverride
++          : roleOverride === "active"
++          ? "active"
++          : "idle",
++      pointerLabel: pos === cur.length - 1 ? "TOP" : undefined,
++    }));
++    return {
++      kind: "linear-struct",
++      variant: "stack",
++      items,
++      operationLabel,
++      highlights: [],
++      codeLine,
++      explanation,
++      stats: { "Tập con": subsetCount, "Độ sâu": cur.length },
++    };
++  };
++
++  yield snap(
++    "Bắt đầu",
++    3,
++    `Sinh toàn bộ ${1 << nums.length} tập con của [${nums.join(", ")}] theo thứ tự từ điển.`
++  );
++
++  function* dfs(idx: number): Generator<AlgorithmStep, void, unknown> {
++    subsetCount++;
++    const label = cur.length === 0 ? "∅" : `{${cur.map((x) => x.val).join(", ")}}`;
++    yield snap(
++      `Ghi nhận ${label}`,
++      4,
++      `Ghi nhận tập con thứ ${subsetCount}: ${label}.`,
++      "active"
++    );
++
++    for (let i = idx; i < nums.length; i++) {
++      cur.push({ idx: i, val: nums[i] });
++      yield snap(
++        `Chọn ${nums[i]}`,
++        6,
++        `Chọn phần tử a[${i}] = ${nums[i]} vào nhánh hiện tại, chuẩn bị gọi đệ quy từ i = ${i + 1}.`,
++        "inserted"
++      );
++
++      yield* dfs(i + 1);
++
++      const popped = cur[cur.length - 1];
++      yield snap(
++        `Hoàn tác ${popped.val}`,
++        8,
++        `Thoát nhánh con — rút ${popped.val} ra khỏi cur[] (Unchoose) để thử lựa chọn tiếp theo.`,
++        "removed"
++      );
++      cur.pop();
++    }
++  }
++
++  yield* dfs(0);
++
++  yield snap(
++    `Xong (${subsetCount} tập)`,
++    10,
++    `Hoàn tất sinh đủ ${subsetCount} tập con của [${nums.join(", ")}].`
++  );
++}
++
++export const subsetsBacktracking: AlgorithmModule = {
++  meta: {
++    slug: "subsets-backtracking",
++    name: "Sinh tập con (Quay lui)",
++    group: "Sorting",
++    level: "Cơ bản",
++    renderMode: "2.5d",
++    summary:
++      "Minh họa trực quan 3 bước cốt lõi của Quay lui: Chọn — Đi sâu — Hoàn tác trên ngăn xếp trạng thái.",
++  },
++  code,
++  run,
++};
+diff --git a/src/algorithms/topo-sort.ts b/src/algorithms/topo-sort.ts
+new file mode 100644
+index 0000000..149e767
+--- /dev/null
++++ b/src/algorithms/topo-sort.ts
+@@ -0,0 +1,167 @@
++import type { AlgorithmModule, AlgorithmStep, GraphNodeRole } from "./types";
++
++export const code = `#include <queue>
++#include <vector>
++// Sắp xếp Topo bằng thuật toán Kahn (BFS theo bậc vào)
++vector<int> topoSort(int n, vector<vector<int>>& adj) {
++    vector<int> indeg(n, 0), order;
++    for (int u = 0; u < n; u++)
++        for (int v : adj[u]) indeg[v]++;
++    queue<int> q;
++    for (int i = 0; i < n; i++)
++        if (indeg[i] == 0) q.push(i);
++    while (!q.empty()) {
++        int u = q.front(); q.pop();
++        order.push_back(u);
++        for (int v : adj[u]) {
++            if (--indeg[v] == 0) q.push(v);
++        }
++    }
++    return order;
++}`;
++
++interface DirectedGraph {
++  numNodes: number;
++  adj: number[][];
++  edges: { from: number; to: number }[];
++  indegree: number[];
++}
++
++function parseDirectedGraph(input: number[]): DirectedGraph {
++  const numNodes = Math.min(10, Math.max(2, Math.round(input[1] ?? 6)));
++  const rest = input.slice(3);
++  const adj: number[][] = Array.from({ length: numNodes }, () => []);
++  const edges: { from: number; to: number }[] = [];
++  const indegree = new Array<number>(numNodes).fill(0);
++
++  for (let i = 0; i + 2 < rest.length; i += 3) {
++    const u = Math.round(rest[i]);
++    const v = Math.round(rest[i + 1]);
++    if (u < 0 || v < 0 || u >= numNodes || v >= numNodes || u === v) continue;
++    adj[u].push(v);
++    edges.push({ from: u, to: v });
++    indegree[v]++;
++  }
++  return { numNodes, adj, edges, indegree };
++}
++
++export function* run(input: number[]): Generator<AlgorithmStep, void, unknown> {
++  const g = parseDirectedGraph(input);
++  const nodes: Record<string, { id: string; label: string }> = {};
++  for (let i = 0; i < g.numNodes; i++) {
++    nodes[String(i)] = { id: String(i), label: String(i) };
++  }
++  const edgesData = g.edges.map((e) => ({
++    from: String(e.from),
++    to: String(e.to),
++    weight: 0,
++  }));
++
++  const indeg = [...g.indegree];
++  const distMap: Record<string, number> = {};
++  const nodeStates: Record<string, GraphNodeRole> = {};
++  for (let i = 0; i < g.numNodes; i++) {
++    distMap[String(i)] = indeg[i];
++    nodeStates[String(i)] = "idle";
++  }
++
++  const snap = (
++    codeLine: number,
++    explanation: string,
++    orderCount: number,
++    edgeHighlight: [string, string] | null = null
++  ): AlgorithmStep => ({
++    kind: "graph",
++    nodes,
++    edges: edgesData,
++    dist: { ...distMap },
++    nodeStates: { ...nodeStates },
++    edgeHighlight,
++    showWeights: false,
++    showDist: true,
++    highlights: [],
++    codeLine,
++    explanation,
++    stats: { "Đã xếp": orderCount, "Tổng đỉnh": g.numNodes },
++  });
++
++  yield snap(
++    5,
++    "Tính bậc vào (indegree) cho mọi đỉnh. Giá trị hiển thị trên mỗi đỉnh là bậc vào hiện tại.",
++    0
++  );
++
++  const q: number[] = [];
++  for (let i = 0; i < g.numNodes; i++) {
++    if (indeg[i] === 0) {
++      q.push(i);
++      nodeStates[String(i)] = "frontier";
++    }
++  }
++
++  yield snap(
++    9,
++    `Các đỉnh bậc vào = 0 [${q.join(", ")}] không có điều kiện tiên quyết, đưa vào hàng đợi.`,
++    0
++  );
++
++  const order: number[] = [];
++  while (q.length > 0) {
++    const u = q.shift()!;
++    nodeStates[String(u)] = "current";
++    order.push(u);
++
++    yield snap(
++      12,
++      `Lấy đỉnh ${u} ra khỏi Queue → thêm vào thứ tự Topo: [${order.join(" → ")}].`,
++      order.length
++    );
++
++    for (const v of g.adj[u]) {
++      indeg[v]--;
++      distMap[String(v)] = indeg[v];
++      if (indeg[v] === 0) {
++        q.push(v);
++        nodeStates[String(v)] = "frontier";
++      }
++      yield snap(
++        14,
++        `Xóa cạnh (${u} → ${v}): giảm bậc vào của ${v} xuống ${indeg[v]}${
++          indeg[v] === 0 ? ` → đẩy ${v} vào Queue!` : "."
++        }`,
++        order.length,
++        [String(u), String(v)]
++      );
++    }
++
++    nodeStates[String(u)] = "settled";
++  }
++
++  if (order.length < g.numNodes) {
++    yield snap(
++      17,
++      `Đồ thị có chu trình! Chỉ xếp được ${order.length}/${g.numNodes} đỉnh: [${order.join(" → ")}].`,
++      order.length
++    );
++  } else {
++    yield snap(
++      17,
++      `Hoàn tất sắp xếp Topo hợp lệ: [${order.join(" → ")}].`,
++      order.length
++    );
++  }
++}
++
++export const topoSort: AlgorithmModule = {
++  meta: {
++    slug: "topo-sort",
++    name: "Topological Sort (Kahn BFS)",
++    group: "Graph",
++    level: "Olympiad",
++    renderMode: "3d",
++    summary:
++      "Sắp xếp thứ tự tuyến tính các đỉnh trên đồ thị có hướng không chu trình (DAG) bằng thuật toán Kahn.",
++  },
++  code,
++  run,
++};
+diff --git a/src/app/algorithms/dp/coin-change/page.tsx b/src/app/algorithms/dp/coin-change/page.tsx
+new file mode 100644
+index 0000000..6dca70d
+--- /dev/null
++++ b/src/app/algorithms/dp/coin-change/page.tsx
+@@ -0,0 +1,37 @@
++import type { Metadata } from "next";
++import { catalogue } from "@/algorithms/catalogue";
++import { coinChange } from "@/algorithms/coin-change";
++import { LessonGroupShell } from "@/components/LessonGroupShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/coin-change.mdx";
++
++const entry = catalogue.find((c) => c.slug === "dp")!;
++
++export const metadata: Metadata = {
++  title: "Coin Change (Đổi tiền tối thiểu) — DP | Algoverse",
++  description:
++    "Học bài toán Quy hoạch động Đổi tiền tối thiểu (Coin Change) qua lý thuyết và mô phỏng 3D mảng dp[s].",
++};
++
++export default function CoinChangePage() {
++  return (
++    <LessonGroupShell
++      group={entry.group}
++      title={entry.name}
++      summary={entry.name}
++      basePath="/algorithms/dp"
++      subLessons={entry.subLessons ?? []}
++      activeSlug={coinChange.meta.slug}
++      theory={null}
++      active={{
++        meta: coinChange.meta,
++        theory: (
++          <div className="max-w-3xl">
++            <TheoryContent />
++          </div>
++        ),
++        simulation: <AlgorithmWorkbench slug={coinChange.meta.slug} />,
++      }}
++    />
++  );
++}
+diff --git a/src/app/algorithms/floyd-warshall/page.tsx b/src/app/algorithms/floyd-warshall/page.tsx
+new file mode 100644
+index 0000000..0a9db36
+--- /dev/null
++++ b/src/app/algorithms/floyd-warshall/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { floydWarshall } from "@/algorithms/floyd-warshall";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/floyd-warshall.mdx";
++
++export const metadata: Metadata = {
++  title: "Floyd-Warshall (Mọi cặp đỉnh) | Algoverse",
++  description:
++    "Học thuật toán Floyd-Warshall tìm đường đi ngắn nhất giữa mọi cặp đỉnh với mô phỏng ma trận 3D.",
++};
++
++export default function FloydWarshallPage() {
++  return (
++    <AlgorithmPageShell
++      meta={floydWarshall.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={floydWarshall.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/kmp/page.tsx b/src/app/algorithms/kmp/page.tsx
+new file mode 100644
+index 0000000..d2a0db7
+--- /dev/null
++++ b/src/app/algorithms/kmp/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { kmp } from "@/algorithms/kmp";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/kmp.mdx";
++
++export const metadata: Metadata = {
++  title: "KMP — Khớp mẫu chuỗi (Prefix Function) | Algoverse",
++  description:
++    "Học thuật toán Knuth-Morris-Pratt (KMP) khớp chuỗi trong O(n + m) với bảng prefix π[] và mô phỏng từng bước.",
++};
++
++export default function KmpPage() {
++  return (
++    <AlgorithmPageShell
++      meta={kmp.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={kmp.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/kruskal/page.tsx b/src/app/algorithms/kruskal/page.tsx
+new file mode 100644
+index 0000000..653676b
+--- /dev/null
++++ b/src/app/algorithms/kruskal/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { kruskal } from "@/algorithms/kruskal";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/kruskal.mdx";
++
++export const metadata: Metadata = {
++  title: "Kruskal — Cây khung nhỏ nhất (MST) | Algoverse",
++  description:
++    "Học thuật toán Kruskal tìm Cây khung nhỏ nhất kết hợp DSU với lý thuyết và mô phỏng 3D từng bước.",
++};
++
++export default function KruskalPage() {
++  return (
++    <AlgorithmPageShell
++      meta={kruskal.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={kruskal.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/monotonic-stack/page.tsx b/src/app/algorithms/monotonic-stack/page.tsx
+new file mode 100644
+index 0000000..f0ac8cb
+--- /dev/null
++++ b/src/app/algorithms/monotonic-stack/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { monotonicStack } from "@/algorithms/monotonic-stack";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/monotonic-stack.mdx";
++
++export const metadata: Metadata = {
++  title: "Monotonic Stack (Ngăn xếp đơn điệu) | Algoverse",
++  description:
++    "Học kỹ thuật Ngăn xếp đơn điệu (Monotonic Stack) giải bài toán Next Greater Element trong O(n) với mô phỏng trực quan.",
++};
++
++export default function MonotonicStackPage() {
++  return (
++    <AlgorithmPageShell
++      meta={monotonicStack.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={monotonicStack.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/prim/page.tsx b/src/app/algorithms/prim/page.tsx
+new file mode 100644
+index 0000000..c2f3b46
+--- /dev/null
++++ b/src/app/algorithms/prim/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { prim } from "@/algorithms/prim";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/prim.mdx";
++
++export const metadata: Metadata = {
++  title: "Prim — Cây khung nhỏ nhất (MST) | Algoverse",
++  description:
++    "Học thuật toán Prim mở rộng Cây khung nhỏ nhất từ đỉnh nguồn với Min-Heap và mô phỏng đồ thị 3D.",
++};
++
++export default function PrimPage() {
++  return (
++    <AlgorithmPageShell
++      meta={prim.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={prim.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/recursion-backtracking/page.tsx b/src/app/algorithms/recursion-backtracking/page.tsx
+index f604c21..b586d6a 100644
+--- a/src/app/algorithms/recursion-backtracking/page.tsx
++++ b/src/app/algorithms/recursion-backtracking/page.tsx
+@@ -1,25 +1,5 @@
+-import type { Metadata } from "next";
+-import { recursionBacktracking } from "@/algorithms/recursion-backtracking";
+-import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
+-import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
+-import TheoryContent from "@/content/theory/recursion-backtracking.mdx";
++import { redirect } from "next/navigation";
+ 
+-export const metadata: Metadata = {
+-  title: "Đệ quy & Quay lui (N-Queens) | Algoverse",
+-  description:
+-    "Học đệ quy quay lui qua bài N-Queens: thử, kiểm tra, đi sâu và rút lại khi bí đường.",
+-};
+-
+-export default function RecursionBacktrackingPage() {
+-  return (
+-    <AlgorithmPageShell
+-      meta={recursionBacktracking.meta}
+-      theory={
+-        <div className="max-w-3xl">
+-          <TheoryContent />
+-        </div>
+-      }
+-      simulation={<AlgorithmWorkbench slug={recursionBacktracking.meta.slug} />}
+-    />
+-  );
++export default function RecursionBacktrackingRedirectPage() {
++  redirect("/algorithms/recursion/recursion-backtracking");
+ }
+diff --git a/src/app/algorithms/recursion/page.tsx b/src/app/algorithms/recursion/page.tsx
+new file mode 100644
+index 0000000..8590d28
+--- /dev/null
++++ b/src/app/algorithms/recursion/page.tsx
+@@ -0,0 +1,30 @@
++import type { Metadata } from "next";
++import { catalogue } from "@/algorithms/catalogue";
++import { LessonGroupShell } from "@/components/LessonGroupShell";
++import TheoryContent from "@/content/theory/recursion-overview.mdx";
++
++const entry = catalogue.find((c) => c.slug === "recursion")!;
++
++export const metadata: Metadata = {
++  title: "Đệ quy & Quay lui | Algoverse",
++  description:
++    "Nhóm bài học Đệ quy & Quay lui: Tháp Hà Nội, Sinh tập con và N-Queens với mô phỏng 2.5D/3D từng bước.",
++};
++
++export default function RecursionGroupPage() {
++  return (
++    <LessonGroupShell
++      group={entry.group}
++      title={entry.name}
++      summary="Làm chủ tư duy đệ quy từ bài toán Tháp Hà Nội cơ bản đến khung Quay lui Chọn — Đi sâu — Hoàn tác."
++      basePath="/algorithms/recursion"
++      subLessons={entry.subLessons ?? []}
++      activeSlug={null}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++    />
++  );
++}
+diff --git a/src/app/algorithms/recursion/recursion-backtracking/page.tsx b/src/app/algorithms/recursion/recursion-backtracking/page.tsx
+new file mode 100644
+index 0000000..4f24b53
+--- /dev/null
++++ b/src/app/algorithms/recursion/recursion-backtracking/page.tsx
+@@ -0,0 +1,37 @@
++import type { Metadata } from "next";
++import { catalogue } from "@/algorithms/catalogue";
++import { recursionBacktracking } from "@/algorithms/recursion-backtracking";
++import { LessonGroupShell } from "@/components/LessonGroupShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/recursion-backtracking.mdx";
++
++const entry = catalogue.find((c) => c.slug === "recursion")!;
++
++export const metadata: Metadata = {
++  title: "Quay lui N-Queens — Đệ quy | Algoverse",
++  description:
++    "Học đệ quy quay lui qua bài N-Queens: thử, kiểm tra, đi sâu và rút lại khi bí đường.",
++};
++
++export default function RecursionBacktrackingInGroupPage() {
++  return (
++    <LessonGroupShell
++      group={entry.group}
++      title={entry.name}
++      summary={entry.name}
++      basePath="/algorithms/recursion"
++      subLessons={entry.subLessons ?? []}
++      activeSlug={recursionBacktracking.meta.slug}
++      theory={null}
++      active={{
++        meta: recursionBacktracking.meta,
++        theory: (
++          <div className="max-w-3xl">
++            <TheoryContent />
++          </div>
++        ),
++        simulation: <AlgorithmWorkbench slug={recursionBacktracking.meta.slug} />,
++      }}
++    />
++  );
++}
+diff --git a/src/app/algorithms/recursion/subsets-backtracking/page.tsx b/src/app/algorithms/recursion/subsets-backtracking/page.tsx
+new file mode 100644
+index 0000000..efad7ef
+--- /dev/null
++++ b/src/app/algorithms/recursion/subsets-backtracking/page.tsx
+@@ -0,0 +1,37 @@
++import type { Metadata } from "next";
++import { catalogue } from "@/algorithms/catalogue";
++import { subsetsBacktracking } from "@/algorithms/subsets-backtracking";
++import { LessonGroupShell } from "@/components/LessonGroupShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/subsets-backtracking.mdx";
++
++const entry = catalogue.find((c) => c.slug === "recursion")!;
++
++export const metadata: Metadata = {
++  title: "Sinh tập con (Quay lui) — Đệ quy | Algoverse",
++  description:
++    "Trực quan hóa thuật toán Quay lui sinh mọi tập con qua 3 bước Chọn — Đi sâu — Hoàn tác trên ngăn xếp.",
++};
++
++export default function SubsetsBacktrackingPage() {
++  return (
++    <LessonGroupShell
++      group={entry.group}
++      title={entry.name}
++      summary={entry.name}
++      basePath="/algorithms/recursion"
++      subLessons={entry.subLessons ?? []}
++      activeSlug={subsetsBacktracking.meta.slug}
++      theory={null}
++      active={{
++        meta: subsetsBacktracking.meta,
++        theory: (
++          <div className="max-w-3xl">
++            <TheoryContent />
++          </div>
++        ),
++        simulation: <AlgorithmWorkbench slug={subsetsBacktracking.meta.slug} />,
++      }}
++    />
++  );
++}
+diff --git a/src/app/algorithms/recursion/tower-of-hanoi/page.tsx b/src/app/algorithms/recursion/tower-of-hanoi/page.tsx
+new file mode 100644
+index 0000000..f6aaffe
+--- /dev/null
++++ b/src/app/algorithms/recursion/tower-of-hanoi/page.tsx
+@@ -0,0 +1,37 @@
++import type { Metadata } from "next";
++import { catalogue } from "@/algorithms/catalogue";
++import { towerOfHanoi } from "@/algorithms/tower-of-hanoi";
++import { LessonGroupShell } from "@/components/LessonGroupShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/tower-of-hanoi.mdx";
++
++const entry = catalogue.find((c) => c.slug === "recursion")!;
++
++export const metadata: Metadata = {
++  title: "Tháp Hà Nội (Tower of Hanoi) — Đệ quy | Algoverse",
++  description:
++    "Hiểu đệ quy qua bài Tháp Hà Nội: công thức 2^n − 1 bước và mô phỏng 3D từng lần nhấc, dời, thả đĩa.",
++};
++
++export default function TowerOfHanoiInGroupPage() {
++  return (
++    <LessonGroupShell
++      group={entry.group}
++      title={entry.name}
++      summary={entry.name}
++      basePath="/algorithms/recursion"
++      subLessons={entry.subLessons ?? []}
++      activeSlug={towerOfHanoi.meta.slug}
++      theory={null}
++      active={{
++        meta: towerOfHanoi.meta,
++        theory: (
++          <div className="max-w-3xl">
++            <TheoryContent />
++          </div>
++        ),
++        simulation: <AlgorithmWorkbench slug={towerOfHanoi.meta.slug} />,
++      }}
++    />
++  );
++}
+diff --git a/src/app/algorithms/topo-sort/page.tsx b/src/app/algorithms/topo-sort/page.tsx
+new file mode 100644
+index 0000000..09f786d
+--- /dev/null
++++ b/src/app/algorithms/topo-sort/page.tsx
+@@ -0,0 +1,25 @@
++import type { Metadata } from "next";
++import { topoSort } from "@/algorithms/topo-sort";
++import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
++import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
++import TheoryContent from "@/content/theory/topo-sort.mdx";
++
++export const metadata: Metadata = {
++  title: "Topological Sort (Kahn BFS) | Algoverse",
++  description:
++    "Học sắp xếp Topo trên đồ thị có hướng không chu trình (DAG) bằng thuật toán Kahn và mô phỏng 3D.",
++};
++
++export default function TopoSortPage() {
++  return (
++    <AlgorithmPageShell
++      meta={topoSort.meta}
++      theory={
++        <div className="max-w-3xl">
++          <TheoryContent />
++        </div>
++      }
++      simulation={<AlgorithmWorkbench slug={topoSort.meta.slug} />}
++    />
++  );
++}
+diff --git a/src/app/algorithms/tower-of-hanoi/page.tsx b/src/app/algorithms/tower-of-hanoi/page.tsx
+index a55bb31..e50d1f2 100644
+--- a/src/app/algorithms/tower-of-hanoi/page.tsx
++++ b/src/app/algorithms/tower-of-hanoi/page.tsx
+@@ -1,25 +1,5 @@
+-import type { Metadata } from "next";
+-import { towerOfHanoi } from "@/algorithms/tower-of-hanoi";
+-import { AlgorithmPageShell } from "@/components/AlgorithmPageShell";
+-import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
+-import TheoryContent from "@/content/theory/tower-of-hanoi.mdx";
++import { redirect } from "next/navigation";
+ 
+-export const metadata: Metadata = {
+-  title: "Tháp Hà Nội (Tower of Hanoi) — Lý thuyết & Mô phỏng 3D | Algoverse",
+-  description:
+-    "Hiểu đệ quy qua bài Tháp Hà Nội: công thức 2^n − 1 bước và mô phỏng 3D từng lần nhấc, dời, thả đĩa.",
+-};
+-
+-export default function TowerOfHanoiPage() {
+-  return (
+-    <AlgorithmPageShell
+-      meta={towerOfHanoi.meta}
+-      theory={
+-        <div className="max-w-3xl">
+-          <TheoryContent />
+-        </div>
+-      }
+-      simulation={<AlgorithmWorkbench slug={towerOfHanoi.meta.slug} />}
+-    />
+-  );
++export default function TowerOfHanoiRedirectPage() {
++  redirect("/algorithms/recursion/tower-of-hanoi");
+ }
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 403456c..7eb18ed 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -96,7 +96,7 @@ export default function Home() {
+             Lộ trình học gợi ý
+           </h2>
+           <span className="text-xs font-mono-tech text-[var(--color-muted)]">
+-            Từ nền tảng cơ bản đến chuyên tin / Olympiad
++            Di chuột vào từng chặng để xem gợi ý từ Cơ bản đến Olympiad
+           </span>
+         </div>
+         <HomeLearningPath />
+diff --git a/src/components/AlgorithmWorkbench.tsx b/src/components/AlgorithmWorkbench.tsx
+index fde3477..b0fa077 100644
+--- a/src/components/AlgorithmWorkbench.tsx
++++ b/src/components/AlgorithmWorkbench.tsx
+@@ -113,6 +113,14 @@ const DEFAULT_INPUTS: Record<string, number[]> = {
+   queue: [1, 10, 1, 22, 1, 35, 3, 0, 2, 0, 1, 48],
+   "linked-list": [1, 10, 1, 25, 2, 5, 3, 25, 4, 10, 1, 40],
+   "big-o-playground": [40],
++  "monotonic-stack": [2, 5, 3, 7, 1, 6, 4],
++  "topo-sort": [0, 6, 6, 0, 1, 0, 0, 2, 0, 1, 3, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0],
++  kruskal: [0, 6, 8, 0, 1, 4, 0, 2, 2, 1, 2, 1, 1, 3, 5, 2, 4, 6, 3, 4, 3, 3, 5, 2, 4, 5, 4],
++  kmp: [3, 1, 2, 1, 1, 2, 3, 1, 2, 1, 2, 1],
++  "subsets-backtracking": [1, 2, 3],
++  "coin-change": [8, 1, 3, 4],
++  prim: [0, 6, 8, 0, 1, 4, 0, 2, 2, 1, 2, 1, 1, 3, 5, 2, 4, 6, 3, 4, 3, 3, 5, 2, 4, 5, 4],
++  "floyd-warshall": [4, 0, 1, 3, 0, 3, 7, 1, 0, 8, 1, 2, 2, 2, 0, 5, 2, 3, 1, 3, 0, 2],
+ };
+ 
+ type InputFieldSpec = {
+@@ -237,6 +245,39 @@ const INPUT_FIELDS: Record<string, InputFieldSpec[]> = {
+   queue: [{ label: "Cặp thao tác (loại, x) — 1=push, 2=pop, 3=front", fixed: 0 }],
+   "linked-list": [{ label: "Cặp thao tác (loại, x) — 1=cuối, 2=đầu, 3=tìm, 4=xóa", fixed: 0 }],
+   "big-o-playground": [{ label: "n tối đa (8 đến 200)", fixed: 1 }],
++  "monotonic-stack": [{ label: "Mảng a (tìm Next Greater Element)", fixed: 0 }],
++  "topo-sort": [
++    { label: "S — đỉnh tham chiếu", fixed: 1 },
++    { label: "N — số đỉnh (2..10)", fixed: 1 },
++    { label: "E — số cạnh có hướng", fixed: 1 },
++    { label: "Các cạnh (u, v, 0)", fixed: 0 },
++  ],
++  kruskal: [
++    { label: "S — đỉnh tham chiếu", fixed: 1 },
++    { label: "N — số đỉnh (2..10)", fixed: 1 },
++    { label: "E — số cạnh có trọng số", fixed: 1 },
++    { label: "Các cạnh (u, v, w)", fixed: 0 },
++  ],
++  kmp: [
++    { label: "m — độ dài mẫu P", fixed: 1 },
++    { label: "Mẫu P", fixed: 0, countFromPrevious: true },
++    { label: "Văn bản T", fixed: 0 },
++  ],
++  "subsets-backtracking": [{ label: "Mảng a (tối đa 4 số)", fixed: 0 }],
++  "coin-change": [
++    { label: "S — tổng cần đổi (2..12)", fixed: 1 },
++    { label: "Mệnh giá các đồng xu", fixed: 0 },
++  ],
++  prim: [
++    { label: "S — đỉnh nguồn", fixed: 1 },
++    { label: "N — số đỉnh (2..10)", fixed: 1 },
++    { label: "E — số cạnh", fixed: 1 },
++    { label: "Các cạnh (u, v, w)", fixed: 0 },
++  ],
++  "floyd-warshall": [
++    { label: "N — số đỉnh (3..5)", fixed: 1 },
++    { label: "Các cạnh có hướng (u, v, w)", fixed: 0 },
++  ],
+ };
+ 
+ const FALLBACK_FIELDS: InputFieldSpec[] = [{ label: "Mảng a", fixed: 0 }];
+@@ -320,6 +361,20 @@ function generateRandomInput(slug: string, fallback: number[]): number[] {
+     const b = randInt(5, 25);
+     return [1, a, 1, b, 2, randInt(1, 9), 3, b, 4, a];
+   }
++  if (slug === "monotonic-stack") {
++    return Array.from({ length: 7 }, () => randInt(1, 15));
++  }
++  if (slug === "subsets-backtracking") {
++    const set = new Set<number>();
++    while (set.size < 3) set.add(randInt(1, 9));
++    return Array.from(set).sort((a, b) => a - b);
++  }
++  if (slug === "coin-change") {
++    const s = randInt(7, 11);
++    const c2 = randInt(2, 3);
++    const c3 = randInt(4, 5);
++    return [s, 1, c2, c3];
++  }
+   if (slug === "big-o-playground") {
+     return [randInt(16, 120)];
+   }
+diff --git a/src/components/HomeLearningPath.tsx b/src/components/HomeLearningPath.tsx
+index 0eab095..857fdbd 100644
+--- a/src/components/HomeLearningPath.tsx
++++ b/src/components/HomeLearningPath.tsx
+@@ -1,110 +1,716 @@
+ "use client";
+ 
++import { useMemo, useState } from "react";
+ import Link from "next/link";
++import clsx from "clsx";
+ import { useAppStore } from "@/store/app-store";
+ 
+-const LEARNING_PATH: {
++interface StageLesson {
++  label: string;
++  href: string;
++  slug: string;
++  tag: string;
++}
++
++interface RoadmapStage {
++  step: number;
++  code: string;
++  levelLabel: "Cơ bản" | "Cấp 2 - Cấp 3" | "Olympiad";
+   title: string;
+-  desc: string;
+-  targetPath: string;
+-  checkSlugs: string[];
+-}[] = [
+-  {
+-    title: "Sorting cơ bản (Bubble → Selection → Insertion)",
+-    desc: "Làm quen thao tác so sánh và đổi chỗ trên mảng",
+-    targetPath: "/algorithms/sorting/bubble-sort",
+-    checkSlugs: ["bubble-sort", "selection-sort", "insertion-sort"],
+-  },
+-  {
+-    title: "Searching (Linear → Binary Search)",
+-    desc: "Tìm kiếm tuyến tính và chia đôi không gian tìm kiếm O(log n)",
+-    targetPath: "/algorithms/binary-search",
+-    checkSlugs: ["linear-search", "binary-search"],
+-  },
++  description: string;
++  accentColor: string;
++  x: number;
++  y: number;
++  labelPos: "top" | "bottom";
++  highlights: string[];
++  lessons: StageLesson[];
++}
++
++const VIEWBOX_W = 1120;
++const VIEWBOX_H = 440;
++
++// Organic double-wave transit boulevard connecting 6 suggested learning stages
++const ROAD_PATH =
++  "M 110 235 C 185 115, 290 115, 345 190 C 415 285, 495 305, 565 215 C 635 125, 725 125, 795 210 C 865 295, 955 295, 1015 195";
++
++const ROAD_SEGMENTS = [
++  "M 110 235 C 185 115, 290 115, 345 190",
++  "M 345 190 C 415 285, 495 305, 565 215",
++  "M 565 215 C 635 125, 725 125, 795 210",
++  "M 795 210 C 865 295, 955 295, 1015 195",
++];
++
++const ROADMAP_STAGES: RoadmapStage[] = [
+   {
+-    title: "Cấu trúc dữ liệu tuyến tính (Stack, Queue, Linked List)",
+-    desc: "Nguyên tắc LIFO, FIFO và con trỏ danh sách liên kết",
+-    targetPath: "/algorithms/stack-queue-linked-list/stack",
+-    checkSlugs: ["stack", "queue", "linked-list"],
++    step: 1,
++    code: "01",
++    levelLabel: "Cơ bản",
++    title: "Khởi động & Big-O",
++    description:
++      "Làm quen cách đo tốc độ tăng trưởng thuật toán, tìm kiếm cơ bản và các thao tác so sánh trên mảng.",
++    accentColor: "#1f7a53",
++    x: 110,
++    y: 235,
++    labelPos: "bottom",
++    highlights: ["Big-O Playground", "Linear Search", "Bubble / Selection / Insertion"],
++    lessons: [
++      {
++        label: "Big-O Playground — Quan sát tốc độ tăng trưởng",
++        href: "/algorithms/big-o-playground",
++        slug: "big-o-playground",
++        tag: "2.5D",
++      },
++      {
++        label: "Linear Search — Tìm kiếm tuần tự",
++        href: "/algorithms/linear-search",
++        slug: "linear-search",
++        tag: "2.5D",
++      },
++      {
++        label: "Bubble Sort — So sánh từng cặp kề",
++        href: "/algorithms/sorting/bubble-sort",
++        slug: "bubble-sort",
++        tag: "3D",
++      },
++      {
++        label: "Selection Sort & Insertion Sort",
++        href: "/algorithms/sorting/insertion-sort",
++        slug: "insertion-sort",
++        tag: "3D",
++      },
++    ],
+   },
+   {
+-    title: "Two Pointers / Sliding Window / Prefix Sum / Kadane",
+-    desc: "Kỹ thuật tối ưu mảng từ O(n²) xuống O(n)",
+-    targetPath: "/algorithms/two-pointers/two-pointers-converging",
+-    checkSlugs: ["two-pointers-converging", "sliding-window", "kadane", "prefix-sum"],
++    step: 2,
++    code: "02",
++    levelLabel: "Cơ bản",
++    title: "Cấu trúc tuyến tính & Đệ quy",
++    description:
++      "Hiểu cách tổ chức dữ liệu theo thứ tự LIFO/FIFO, liên kết con trỏ và tư duy gọi đệ quy.",
++    accentColor: "#c25627",
++    x: 268,
++    y: 138,
++    labelPos: "top",
++    highlights: ["Stack & Queue", "Linked List", "Tháp Hà Nội", "Sinh tập con & N-Queens"],
++    lessons: [
++      {
++        label: "Stack (Ngăn xếp — LIFO) & Queue (FIFO)",
++        href: "/algorithms/stack-queue-linked-list/stack",
++        slug: "stack",
++        tag: "2.5D",
++      },
++      {
++        label: "Linked List (Danh sách liên kết)",
++        href: "/algorithms/stack-queue-linked-list/linked-list",
++        slug: "linked-list",
++        tag: "2.5D",
++      },
++      {
++        label: "Tháp Hà Nội — Tư duy Đệ quy cơ bản",
++        href: "/algorithms/recursion/tower-of-hanoi",
++        slug: "tower-of-hanoi",
++        tag: "3D",
++      },
++      {
++        label: "Sinh tập con & N-Queens (Đệ quy Quay lui)",
++        href: "/algorithms/recursion/subsets-backtracking",
++        slug: "subsets-backtracking",
++        tag: "2.5D",
++      },
++    ],
+   },
+   {
+-    title: "Sorting O(n log n) + Đệ quy & Quay lui",
+-    desc: "Quick Sort, Merge Sort, Heap Sort, N-Queens và Tháp Hà Nội",
+-    targetPath: "/algorithms/sorting/quick-sort",
+-    checkSlugs: ["quick-sort", "merge-sort", "heap-sort", "recursion-backtracking", "tower-of-hanoi"],
++    step: 3,
++    code: "03",
++    levelLabel: "Cấp 2 - Cấp 3",
++    title: "Kỹ thuật Mảng & Tìm kiếm nhanh",
++    description:
++      "Tăng tốc xử lý dãy số từ O(n²) xuống O(n) hoặc O(log n) bằng Binary Search, hai con trỏ và Monotonic Stack.",
++    accentColor: "#7d6b42",
++    x: 455,
++    y: 268,
++    labelPos: "bottom",
++    highlights: ["Binary Search", "Two Pointers", "Sliding Window", "Monotonic Stack"],
++    lessons: [
++      {
++        label: "Binary Search & Binary Search trên đáp án",
++        href: "/algorithms/binary-search",
++        slug: "binary-search",
++        tag: "2.5D",
++      },
++      {
++        label: "Two Pointers & Sliding Window",
++        href: "/algorithms/two-pointers/two-pointers-converging",
++        slug: "two-pointers-converging",
++        tag: "2.5D",
++      },
++      {
++        label: "Prefix Sum & Kadane's Algorithm",
++        href: "/algorithms/kadane",
++        slug: "kadane",
++        tag: "2.5D",
++      },
++      {
++        label: "Monotonic Stack — Ngăn xếp đơn điệu",
++        href: "/algorithms/monotonic-stack",
++        slug: "monotonic-stack",
++        tag: "2.5D",
++      },
++    ],
+   },
+   {
+-    title: "Dynamic Programming (Knapsack, LCS, LIS, Bitmask)",
+-    desc: "Quy hoạch động 1D/2D và tối ưu trạng thái",
+-    targetPath: "/algorithms/dp/knapsack",
+-    checkSlugs: ["knapsack", "lcs", "lis", "bitmask-dp", "tree-dp"],
++    step: 4,
++    code: "04",
++    levelLabel: "Cấp 2 - Cấp 3",
++    title: "Sort O(n log n) & Set / Map",
++    description:
++      "Làm chủ nhóm thuật toán chia để trị hiệu năng cao cùng cấu trúc tra cứu Hash Table và cây thứ tự.",
++    accentColor: "#c25627",
++    x: 655,
++    y: 148,
++    labelPos: "top",
++    highlights: ["Quick / Merge / Heap Sort", "Hash Map & Set", "Tree Map & Set"],
++    lessons: [
++      {
++        label: "Quick Sort — Phân hoạch quanh Pivot",
++        href: "/algorithms/sorting/quick-sort",
++        slug: "quick-sort",
++        tag: "3D",
++      },
++      {
++        label: "Merge Sort & Heap Sort",
++        href: "/algorithms/sorting/merge-sort",
++        slug: "merge-sort",
++        tag: "3D",
++      },
++      {
++        label: "Hash Map & Hash Set (unordered_map / set)",
++        href: "/algorithms/unordered-map",
++        slug: "unordered-map",
++        tag: "3D",
++      },
++      {
++        label: "Tree Map & Tree Set (std::map / std::set)",
++        href: "/algorithms/tree-map",
++        slug: "tree-map",
++        tag: "3D",
++      },
++    ],
+   },
+   {
+-    title: "Graph (BFS / DFS → Dijkstra → Union-Find)",
+-    desc: "Duyệt đồ thị, đường đi ngắn nhất và tập hợp rời nhau",
+-    targetPath: "/algorithms/dijkstra",
+-    checkSlugs: ["bfs", "dfs", "dijkstra", "union-find"],
++    step: 5,
++    code: "05",
++    levelLabel: "Olympiad",
++    title: "Quy hoạch động & Xử lý chuỗi",
++    description:
++      "Xây dựng bảng trạng thái chuyển tiếp để giải bài toán tối ưu con gối nhau và khớp mẫu chuỗi tuyến tính.",
++    accentColor: "#a5372a",
++    x: 845,
++    y: 265,
++    labelPos: "bottom",
++    highlights: ["Coin Change", "LIS / LCS / Knapsack", "Bitmask & Tree DP", "KMP"],
++    lessons: [
++      {
++        label: "Coin Change — Đổi tiền tối thiểu (DP 1D)",
++        href: "/algorithms/dp/coin-change",
++        slug: "coin-change",
++        tag: "3D",
++      },
++      {
++        label: "LIS, LCS & 0/1 Knapsack",
++        href: "/algorithms/dp/knapsack",
++        slug: "knapsack",
++        tag: "3D",
++      },
++      {
++        label: "Bitmask DP & DP trên cây",
++        href: "/algorithms/dp/bitmask-dp",
++        slug: "bitmask-dp",
++        tag: "3D",
++      },
++      {
++        label: "KMP — Khớp mẫu chuỗi O(n + m)",
++        href: "/algorithms/kmp",
++        slug: "kmp",
++        tag: "2.5D",
++      },
++    ],
+   },
+   {
+-    title: "Tree (BST / AVL → Segment & Fenwick Tree)",
+-    desc: "Cấu trúc cây cân bằng và truy vấn đoạn O(log n)",
+-    targetPath: "/algorithms/segment-fenwick-tree/segment-tree",
+-    checkSlugs: ["bst", "avl-tree", "segment-tree", "fenwick-tree"],
++    step: 6,
++    code: "06",
++    levelLabel: "Olympiad",
++    title: "Cây nâng cao & Đồ thị",
++    description:
++      "Mô hình hóa mạng lưới với BFS/DFS, đường đi ngắn nhất (Dijkstra, Floyd), cây khung nhỏ nhất (Kruskal, Prim) và Segment Tree.",
++    accentColor: "#1f7a53",
++    x: 1015,
++    y: 195,
++    labelPos: "top",
++    highlights: ["BFS / DFS / Topo", "Dijkstra & Floyd", "Kruskal & Prim", "Segment Tree"],
++    lessons: [
++      {
++        label: "BFS, DFS & Topological Sort (Kahn)",
++        href: "/algorithms/topo-sort",
++        slug: "topo-sort",
++        tag: "3D",
++      },
++      {
++        label: "Dijkstra & Floyd-Warshall (Mọi cặp đỉnh)",
++        href: "/algorithms/floyd-warshall",
++        slug: "floyd-warshall",
++        tag: "3D",
++      },
++      {
++        label: "Prim & Kruskal MST + Union-Find",
++        href: "/algorithms/prim",
++        slug: "prim",
++        tag: "3D",
++      },
++      {
++        label: "BST, AVL Tree & Segment Tree / BIT",
++        href: "/algorithms/segment-fenwick-tree/segment-tree",
++        slug: "segment-tree",
++        tag: "3D",
++      },
++    ],
+   },
+ ];
+ 
+ export function HomeLearningPath() {
+   const completedLessons = useAppStore((s) => s.completedLessons);
++  const completedSet = useMemo(() => new Set(completedLessons), [completedLessons]);
++
++  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
++  const [selectedStep, setSelectedStep] = useState<number>(1);
++
++  const stageProgress = useMemo(() => {
++    return ROADMAP_STAGES.map((stage) => {
++      const done = stage.lessons.filter((l) => completedSet.has(l.slug)).length;
++      return {
++        step: stage.step,
++        done,
++        total: stage.lessons.length,
++        hasAny: done > 0,
++      };
++    });
++  }, [completedSet]);
++
++  const activeStage =
++    ROADMAP_STAGES.find((s) => s.step === selectedStep) ?? ROADMAP_STAGES[0];
++  const hoveredStage =
++    hoveredStep !== null
++      ? ROADMAP_STAGES.find((s) => s.step === hoveredStep) ?? null
++      : null;
++
++  const getHoverCardStyle = (stage: RoadmapStage): React.CSSProperties => {
++    const xPct = (stage.x / VIEWBOX_W) * 100;
++    const placeLeft = xPct > 56;
++    const placeAbove = stage.y > 220;
++
++    return {
++      left: placeLeft ? undefined : `calc(${xPct}% + 28px)`,
++      right: placeLeft ? `calc(${100 - xPct}% + 28px)` : undefined,
++      top: placeAbove ? undefined : "18px",
++      bottom: placeAbove ? "18px" : undefined,
++    };
++  };
+ 
+   return (
+-    <ol className="blueprint-frame rounded-md divide-y divide-[var(--color-hairline)]/60">
+-      {LEARNING_PATH.map((step, i) => {
+-        const done = step.checkSlugs.some((s) => completedLessons.includes(s));
+-        return (
+-          <li key={step.title}>
+-            <Link
+-              href={step.targetPath}
+-              className="w-full px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-[var(--color-panel-raised)] transition-colors group"
++    <div className="flex flex-col gap-5">
++      {/* DESKTOP WINDING WAVE ROAD / TRANSIT TRAIL */}
++      <div className="hidden md:block blueprint-frame rounded-md relative overflow-hidden bg-[var(--color-panel)]/40">
++        <div className="relative w-full">
++          <svg
++            viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
++            className="w-full h-auto block select-none"
++            role="img"
++            aria-label="Lộ trình gợi ý dạng đường lượn qua 6 chặng trên Algoverse"
++          >
++            <defs>
++              <filter id="trail-shadow" x="-10%" y="-15%" width="120%" height="140%">
++                <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#000000" floodOpacity="0.2" />
++              </filter>
++            </defs>
++
++            {/* Outer Road Shoulder */}
++            <path
++              d={ROAD_PATH}
++              fill="none"
++              stroke="var(--color-hairline)"
++              strokeWidth="36"
++              strokeLinecap="round"
++              filter="url(#trail-shadow)"
++            />
++
++            {/* Main Road / Rail Bed */}
++            <path
++              d={ROAD_PATH}
++              fill="none"
++              stroke="#242220"
++              strokeWidth="28"
++              strokeLinecap="round"
++            />
++
++            {/* Active / Hovered Trail Progress Highlight */}
++            {ROAD_SEGMENTS.map((seg, idx) => {
++              const targetStep = hoveredStep ?? selectedStep;
++              if (idx >= targetStep - 1) return null;
++              return (
++                <path
++                  key={idx}
++                  d={seg}
++                  fill="none"
++                  stroke="#c25627"
++                  strokeOpacity={hoveredStep !== null ? 0.52 : 0.32}
++                  strokeWidth="28"
++                  strokeLinecap="round"
++                  style={{ transition: "stroke-opacity 180ms ease" }}
++                />
++              );
++            })}
++
++            {/* Crisp Dashed Lane Centerline */}
++            <path
++              d={ROAD_PATH}
++              fill="none"
++              stroke="#f6f3ec"
++              strokeOpacity="0.82"
++              strokeWidth="2"
++              strokeLinecap="round"
++              strokeDasharray="8 10"
++            />
++
++            {/* Station Nodes along the curve */}
++            {ROADMAP_STAGES.map((stage) => {
++              const prog = stageProgress[stage.step - 1];
++              const isHovered = hoveredStep === stage.step;
++              const isSelected = selectedStep === stage.step;
++
++              const cardW = 188;
++              const cardH = 58;
++              const cardX = Math.max(14, Math.min(VIEWBOX_W - cardW - 14, stage.x - cardW / 2));
++              const cardY = stage.labelPos === "bottom" ? stage.y + 34 : stage.y - 34 - cardH;
++              const stemY1 = stage.labelPos === "bottom" ? stage.y + 20 : stage.y - 20;
++              const stemY2 = stage.labelPos === "bottom" ? cardY : cardY + cardH;
++
++              return (
++                <g
++                  key={stage.step}
++                  tabIndex={0}
++                  role="button"
++                  aria-label={`Chặng ${stage.code}: ${stage.title}`}
++                  onMouseEnter={() => setHoveredStep(stage.step)}
++                  onMouseLeave={() => setHoveredStep(null)}
++                  onFocus={() => setHoveredStep(stage.step)}
++                  onBlur={() => setHoveredStep(null)}
++                  onClick={() => setSelectedStep(stage.step)}
++                  onKeyDown={(e) => {
++                    if (e.key === "Enter" || e.key === " ") {
++                      e.preventDefault();
++                      setSelectedStep(stage.step);
++                    }
++                  }}
++                  className="cursor-pointer outline-none"
++                >
++                  {/* Large hit area */}
++                  <circle cx={stage.x} cy={stage.y} r={34} fill="transparent" />
++
++                  {/* Connector stem to station card */}
++                  <line
++                    x1={stage.x}
++                    y1={stemY1}
++                    x2={stage.x}
++                    y2={stemY2}
++                    stroke={
++                      isHovered || isSelected
++                        ? "var(--color-signal-amber)"
++                        : "var(--color-hairline)"
++                    }
++                    strokeWidth="1.5"
++                    strokeDasharray="3 3"
++                  />
++
++                  {/* Outer hover halo */}
++                  <circle
++                    cx={stage.x}
++                    cy={stage.y}
++                    r={isHovered ? 26 : 21}
++                    fill={stage.accentColor}
++                    fillOpacity={isHovered ? 0.2 : isSelected ? 0.12 : 0}
++                    style={{ transition: "all 160ms ease" }}
++                  />
++
++                  {/* Station Medallion */}
++                  <circle
++                    cx={stage.x}
++                    cy={stage.y}
++                    r={18}
++                    fill="var(--color-panel-raised)"
++                    stroke={
++                      isHovered || isSelected
++                        ? "var(--color-signal-amber)"
++                        : stage.accentColor
++                    }
++                    strokeWidth={isHovered || isSelected ? 3.5 : 3}
++                    style={{
++                      transformOrigin: `${stage.x}px ${stage.y}px`,
++                      transform: isHovered ? "scale(1.14)" : "scale(1)",
++                      transition: "transform 160ms cubic-bezier(0.16, 1, 0.3, 1)",
++                    }}
++                  />
++
++                  <text
++                    x={stage.x}
++                    y={stage.y + 4.5}
++                    textAnchor="middle"
++                    fontSize="12"
++                    fontWeight="700"
++                    fontFamily="var(--font-mono)"
++                    fill="var(--color-text)"
++                  >
++                    {stage.code}
++                  </text>
++
++                  {/* Compact Station Signpost */}
++                  <g transform={`translate(${cardX}, ${cardY})`}>
++                    <rect
++                      x="0"
++                      y="0"
++                      width={cardW}
++                      height={cardH}
++                      rx="6"
++                      fill="var(--color-panel-raised)"
++                      stroke={
++                        isHovered || isSelected
++                          ? "var(--color-signal-amber)"
++                          : "var(--color-hairline)"
++                      }
++                      strokeWidth={isHovered || isSelected ? "1.6" : "1"}
++                    />
++                    <text
++                      x="11"
++                      y="18"
++                      fontSize="10"
++                      fontWeight="600"
++                      fontFamily="var(--font-mono)"
++                      fill="var(--color-signal-amber)"
++                    >
++                      Chặng {stage.code} · {stage.levelLabel}
++                    </text>
++                    <text
++                      x="11"
++                      y="36"
++                      fontSize="12"
++                      fontWeight="700"
++                      fontFamily="var(--font-display)"
++                      fill="var(--color-text)"
++                    >
++                      {stage.title}
++                    </text>
++                    <text
++                      x="11"
++                      y="50"
++                      fontSize="10"
++                      fontFamily="var(--font-mono)"
++                      fill={
++                        prog.hasAny
++                          ? "var(--color-signal-emerald)"
++                          : "var(--color-muted)"
++                      }
++                    >
++                      {prog.done}/{prog.total} bài đã học
++                    </text>
++                  </g>
++                </g>
++              );
++            })}
++          </svg>
++
++          {/* FLOATING HOVER CARD */}
++          {hoveredStage && (
++            <div
++              role="status"
++              aria-live="polite"
++              style={getHoverCardStyle(hoveredStage)}
++              className="pointer-events-none absolute z-30 w-[315px] rounded-md border border-[var(--color-hairline)] bg-[var(--color-panel-raised)]/98 p-4 shadow-xl backdrop-blur-md transition-opacity duration-150"
+             >
+-              <div className="flex items-start gap-4 min-w-0">
+-                <span className="font-mono-tech font-semibold text-sm highlight-amber w-7 shrink-0 tabular-nums pt-0.5">
+-                  {String(i + 1).padStart(2, "0")}
++              <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech text-[var(--color-muted)]">
++                <span className="font-semibold text-[var(--color-signal-amber)]">
++                  Chặng {hoveredStage.code} · {hoveredStage.levelLabel}
++                </span>
++                <span className="tabular-nums text-[var(--color-signal-emerald)]">
++                  {stageProgress[hoveredStage.step - 1].done}/
++                  {stageProgress[hoveredStage.step - 1].total} bài
+                 </span>
+-                <div className="min-w-0">
+-                  <div className="font-medium text-sm md:text-base text-[var(--color-text)] group-hover:text-[var(--color-signal-amber)] transition-colors">
+-                    {step.title}
+-                  </div>
+-                  <div className="text-xs text-[var(--color-muted)] mt-0.5">
+-                    {step.desc}
+-                  </div>
+-                </div>
+               </div>
+ 
+-              <div className="flex items-center gap-2 shrink-0">
+-                {done && (
+-                  <span className="inline-flex items-center gap-1 text-xs font-mono-tech text-[var(--color-signal-emerald)]">
+-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+-                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+-                      <path d="m9 11 3 3L22 4" />
+-                    </svg>
+-                    <span className="hidden sm:inline">Đã học</span>
++              <h3 className="mt-1 font-display font-bold text-base text-[var(--color-text)]">
++                {hoveredStage.title}
++              </h3>
++
++              <p className="mt-1 text-xs text-[var(--color-muted)] leading-relaxed">
++                {hoveredStage.description}
++              </p>
++
++              <div className="mt-3 pt-2.5 border-t border-[var(--color-hairline)]/60 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[var(--color-text)]">
++                {hoveredStage.highlights.map((h, i) => (
++                  <span key={h} className="inline-flex items-center gap-2">
++                    <span>{h}</span>
++                    {i < hoveredStage.highlights.length - 1 && (
++                      <span aria-hidden="true" className="text-[var(--color-muted)]">
++                        ·
++                      </span>
++                    )}
+                   </span>
+-                )}
+-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--color-muted)] group-hover:text-[var(--color-signal-amber)] transition-colors" aria-hidden="true">
+-                  <path d="M5 12h14" />
+-                  <path d="m12 5 7 7-7 7" />
+-                </svg>
++                ))}
+               </div>
+-            </Link>
+-          </li>
+-        );
+-      })}
+-    </ol>
++
++              <div className="mt-3 pt-2 border-t border-[var(--color-hairline)]/60 text-[11px] font-mono-tech text-[var(--color-signal-amber)]">
++                Nhấp để xem danh sách bài học gợi ý bên dưới →
++              </div>
++            </div>
++          )}
++        </div>
++      </div>
++
++      {/* MOBILE VERTICAL WINDING PATH */}
++      <div className="md:hidden blueprint-frame rounded-md p-4">
++        <div className="relative pl-8 space-y-3.5">
++          <div
++            aria-hidden="true"
++            className="absolute left-3.5 top-3 bottom-3 w-2 rounded-full bg-[#242220] border border-[var(--color-hairline)]"
++          />
++          <div
++            aria-hidden="true"
++            className="absolute left-[17px] top-4 bottom-4 w-0 border-l-2 border-dashed border-[#f6f3ec]/75"
++          />
++
++          {ROADMAP_STAGES.map((stage) => {
++            const prog = stageProgress[stage.step - 1];
++            const isSelected = selectedStep === stage.step;
++            return (
++              <button
++                key={stage.step}
++                type="button"
++                onClick={() => setSelectedStep(stage.step)}
++                className={clsx(
++                  "relative w-full text-left rounded-md border p-3.5 transition-colors cursor-pointer",
++                  isSelected
++                    ? "border-[var(--color-signal-amber)] bg-[var(--color-panel-raised)]"
++                    : "border-[var(--color-hairline)] bg-[var(--color-panel)]/40"
++                )}
++              >
++                <span
++                  aria-hidden="true"
++                  className="absolute -left-[30px] top-4 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--color-panel-raised)] text-[10px] font-mono-tech font-bold text-white"
++                  style={{ backgroundColor: stage.accentColor }}
++                >
++                  {stage.code}
++                </span>
++
++                <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech">
++                  <span className="text-[var(--color-signal-amber)] font-semibold">
++                    Chặng {stage.code} · {stage.levelLabel}
++                  </span>
++                  <span className="text-[var(--color-muted)] tabular-nums">
++                    {prog.done}/{prog.total} bài
++                  </span>
++                </div>
++                <div className="mt-1 font-display font-bold text-sm text-[var(--color-text)]">
++                  {stage.title}
++                </div>
++                <p className="mt-1 text-xs text-[var(--color-muted)]">
++                  {stage.description}
++                </p>
++              </button>
++            );
++          })}
++        </div>
++      </div>
++
++      {/* SUGGESTED LESSONS PANEL FOR SELECTED STAGE */}
++      <div className="blueprint-frame rounded-md bg-[var(--color-panel-raised)] p-5">
++        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-[var(--color-hairline)]/70">
++          <div>
++            <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[var(--color-muted)]">
++              <span className="font-semibold text-[var(--color-signal-amber)]">
++                Chặng {activeStage.code}
++              </span>
++              <span aria-hidden="true">·</span>
++              <span>{activeStage.levelLabel}</span>
++              <span aria-hidden="true">·</span>
++              <span className="text-[var(--color-signal-emerald)] tabular-nums">
++                Đã học {stageProgress[activeStage.step - 1].done}/
++                {stageProgress[activeStage.step - 1].total} bài
++              </span>
++            </div>
++            <h3 className="mt-1 font-display font-bold text-lg md:text-xl text-[var(--color-text)]">
++              {activeStage.title}
++            </h3>
++            <p className="mt-1 text-sm text-[var(--color-muted)] max-w-2xl">
++              {activeStage.description}
++            </p>
++          </div>
++
++          <div className="inline-flex items-center gap-1 p-1 rounded-md bg-[var(--color-panel)] border border-[var(--color-hairline)] self-start md:self-auto">
++            {ROADMAP_STAGES.map((s) => (
++              <button
++                key={s.step}
++                type="button"
++                onClick={() => setSelectedStep(s.step)}
++                className={clsx(
++                  "px-2.5 py-1 text-xs font-mono-tech font-semibold rounded transition-colors cursor-pointer",
++                  selectedStep === s.step
++                    ? "bg-[var(--color-panel-raised)] text-[var(--color-signal-amber)] shadow-xs"
++                    : "text-[var(--color-muted)] hover:text-[var(--color-text)]"
++                )}
++              >
++                {s.code}
++              </button>
++            ))}
++          </div>
++        </div>
++
++        <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
++          {activeStage.lessons.map((lesson) => {
++            const isDone = completedSet.has(lesson.slug);
++            return (
++              <li key={lesson.slug}>
++                <Link
++                  href={lesson.href}
++                  className="h-full px-4 py-3 rounded-md border border-[var(--color-hairline)]/80 bg-[var(--color-panel)]/35 hover:bg-[var(--color-panel)] hover:border-[var(--color-signal-amber)] transition-colors flex items-center justify-between gap-3 group"
++                >
++                  <div className="min-w-0">
++                    <div className="text-sm font-medium text-[var(--color-text)] group-hover:text-[var(--color-signal-amber)] transition-colors">
++                      {lesson.label}
++                    </div>
++                    <div className="mt-0.5 text-[11px] font-mono-tech text-[var(--color-muted)]">
++                      Chế độ {lesson.tag}
++                      {isDone ? " · Đã hoàn thành" : ""}
++                    </div>
++                  </div>
++                  <svg
++                    width="15"
++                    height="15"
++                    viewBox="0 0 24 24"
++                    fill="none"
++                    stroke="currentColor"
++                    strokeWidth="2"
++                    strokeLinecap="round"
++                    strokeLinejoin="round"
++                    className="text-[var(--color-muted)] group-hover:text-[var(--color-signal-amber)] transition-colors shrink-0"
++                    aria-hidden="true"
++                  >
++                    <path d="M5 12h14" />
++                    <path d="m12 5 7 7-7 7" />
++                  </svg>
++                </Link>
++              </li>
++            );
++          })}
++        </ul>
++      </div>
++    </div>
+   );
+ }
+diff --git a/src/components/MiniPreview.tsx b/src/components/MiniPreview.tsx
+index a3caf99..3bffd0c 100644
+--- a/src/components/MiniPreview.tsx
++++ b/src/components/MiniPreview.tsx
+@@ -46,6 +46,14 @@ const PREVIEW_INPUTS: Record<string, number[]> = {
+   "recursion-backtracking": [4],
+   stack: [1, 10, 1, 20, 1, 30, 2, 0, 1, 40],
+   "big-o-playground": [20],
++  "monotonic-stack": [2, 5, 3, 7, 1, 6],
++  "topo-sort": [0, 5, 5, 0, 1, 0, 0, 2, 0, 1, 3, 0, 2, 3, 0, 3, 4, 0],
++  kruskal: [0, 5, 6, 0, 1, 2, 0, 2, 4, 1, 2, 1, 1, 3, 3, 2, 4, 5, 3, 4, 2],
++  kmp: [3, 1, 2, 1, 1, 2, 3, 1, 2, 1, 2],
++  "subsets-backtracking": [1, 2, 3],
++  "coin-change": [7, 1, 3, 4],
++  prim: [0, 5, 6, 0, 1, 2, 0, 2, 4, 1, 2, 1, 1, 3, 3, 2, 4, 5, 3, 4, 2],
++  "floyd-warshall": [4, 0, 1, 3, 0, 3, 7, 1, 0, 8, 1, 2, 2, 2, 0, 5, 2, 3, 1, 3, 0, 2],
+ };
+ 
+ function renderMiniStep(step: AlgorithmStep) {
+diff --git a/src/content/theory/coin-change.mdx b/src/content/theory/coin-change.mdx
+new file mode 100644
+index 0000000..011067d
+--- /dev/null
++++ b/src/content/theory/coin-change.mdx
+@@ -0,0 +1,40 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Tham lam chọn đồng xu mệnh giá lớn nhất không phải lúc nào cũng đúng (ví dụ xu [1, 3, 4] đổi tổng 6: tham lam lấy 4+1+1 = 3 xu, trong khi tối ưu là 3+3 = 2 xu). Quy hoạch động giải quyết triệt để mọi bộ mệnh giá.*
++
++## Bài toán
++
++Cho số tiền mục tiêu `S` và các mệnh giá đồng xu `coins[]` (mỗi loại dùng không giới hạn). Tìm **số đồng xu ít nhất** để ghép được đúng tổng `S`.
++
++## Công thức truy hồi
++
++Đặt `dp[s]` là số đồng xu ít nhất cần dùng để tạo ra tổng `s`:
++
++- **Cơ sở:** `dp[0] = 0`, các vị trí `dp[1..S] = ∞`.
++- **Chuyển trạng thái:** Với mỗi tổng `s` từ `1` đến `S` và mỗi đồng xu `c`:
++  Nếu `s >= c`, cập nhật `dp[s] = min(dp[s], dp[s - c] + 1)`.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Thời gian", "O(S · k)", "Với S là tổng mục tiêu và k là số loại mệnh giá xu"],
++    ["Không gian", "O(S)", "Chỉ cần mảng 1 chiều dp[0..S]"],
++    ["So với Tham lam", "Luôn tối ưu", "Đúng với mọi bộ mệnh giá bất kỳ"],
++  ]}
++/>
++
++<Quiz
++  question="Với các đồng xu [1, 3, 4] và tổng S = 6, giá trị dp[6] là bao nhiêu?"
++  options={[
++    "3 đồng (4 + 1 + 1)",
++    "2 đồng (3 + 3)",
++    "6 đồng (1 × 6)",
++    "Không đổi được",
++  ]}
++  answer={1}
++  correctNote="Đúng — dp[6] thử dp[6 - 3] + 1 = dp[3] + 1 = 2 đồng xu."
++  incorrectNote="Chưa đúng — hãy thử trừ từng mệnh giá xu (1, 3, 4) từ 6."
++/>
+diff --git a/src/content/theory/floyd-warshall.mdx b/src/content/theory/floyd-warshall.mdx
+new file mode 100644
+index 0000000..505a5b2
+--- /dev/null
++++ b/src/content/theory/floyd-warshall.mdx
+@@ -0,0 +1,39 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Chỉ 6 dòng vòng lặp lồng nhau nhưng tính được đường đi ngắn nhất giữa mọi cặp đỉnh — và xử lý được cả cạnh trọng số âm (miễn không có chu trình âm).*
++
++## Bài toán
++
++Cho đồ thị có hướng gồm `n` đỉnh (`n ≤ 400`). Hãy tính `dist[i][j]` là độ dài đường đi ngắn nhất từ `i` đến `j` cho **tất cả các cặp `(i, j)`**.
++
++## Ý tưởng Quy hoạch động qua đỉnh trung gian `k`
++
++- Lần lượt cho phép sử dụng các đỉnh `{0, 1, ..., k}` làm **trạm trung chuyển**.
++- Với mỗi cặp `(i, j)`, kiểm tra xem đường đi `i → k → j` có ngắn hơn đường hiện tại `i → j` không:
++  `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`.
++- Bắt buộc vòng lặp **`k` phải nằm ngoài cùng** để khi xét `k`, mọi đường đi trung gian chỉ đi qua `{0..k-1}` đã được tối ưu xong.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Thời gian", "O(V³)", "Ba vòng lặp lồng nhau k, i, j; phù hợp khi V ≤ 400"],
++    ["Không gian", "O(V²)", "Lưu ma trận khoảng cách dist[V][V]"],
++    ["Trọng số âm", "Hỗ trợ", "Đúng khi không có chu trình âm (phát hiện nếu dist[i][i] < 0)"],
++  ]}
++/>
++
++<Quiz
++  question="Trong thuật toán Floyd-Warshall, thứ tự ba vòng lặp lồng nhau bắt buộc phải đặt biến nào ở ngoài cùng?"
++  options={[
++    "Đỉnh xuất phát i",
++    "Đỉnh đích j",
++    "Đỉnh trung gian k",
++    "Thứ tự nào cũng cho kết quả giống nhau",
++  ]}
++  answer={2}
++  correctNote="Đúng — đặt k ở ngoài cùng đảm bảo công thức chuyển trạng thái DP tăng dần tập đỉnh trung gian."
++  incorrectNote="Chưa đúng — đổi k vào trong sẽ bỏ sót các đường đi ghép nhiều trạm trung gian."
++/>
+diff --git a/src/content/theory/kmp.mdx b/src/content/theory/kmp.mdx
+new file mode 100644
+index 0000000..9b0590f
+--- /dev/null
++++ b/src/content/theory/kmp.mdx
+@@ -0,0 +1,45 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Khi đối chiếu sai ở ký tự thứ j, đừng quay lại từ đầu — hãy tận dụng phần tiền tố đã khớp trước đó để nhảy thẳng tới vị trí tiếp theo.*
++
++## Bài toán
++
++Cho văn bản `T` độ dài `n` và chuỗi mẫu `P` độ dài `m`. Tìm tất cả vị trí mà `P` xuất hiện liên tiếp trong `T`. Thuật toán ngây thơ mất `O(n · m)`, nhưng **KMP** giải quyết trong **`O(n + m)`**.
++
++## Ý tưởng: Hàm tiền tố `π[]` (Prefix Function)
++
++- `π[k]` là độ dài của **tiền tố thực sự dài nhất** của đoạn `P[0..k]` đồng thời là **hậu tố** của chính đoạn đó.
++- Khi đang so sánh `T[i]` với `P[j]` mà không khớp:
++  - Toàn bộ đoạn `P[0..j-1]` vừa khớp với `T`.
++  - Nhờ `π[j-1]`, ta biết ngay đoạn đầu dài `π[j-1]` của `P` chắc chắn vẫn khớp với phần cuối vừa duyệt của `T`, nên chỉ cần đặt `j = π[j-1]` mà **không bao giờ lùi con trỏ `i`** trên `T`.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Tính bảng π[]", "O(m)", "Xây dựng tiền xử lý trên mẫu P"],
++    ["Khớp trên T", "O(n)", "Con trỏ i chỉ tiến tới, tổng số lần lùi j ≤ n"],
++    ["Tổng thể", "O(n + m)", "Không phụ thuộc kích thước bảng chữ cái"],
++  ]}
++/>
++
++## Ứng dụng
++
++- Tìm kiếm chuỗi chính xác trong thời gian tuyến tính.
++- Tìm chu kỳ nhỏ nhất của xâu (`n - π[n - 1]`).
++- Kết hợp với Quy hoạch động (KMP Automaton) trong các bài đếm xâu Olympiad.
++
++<Quiz
++  question="Ý nghĩa của giá trị π[k] trong bảng prefix của thuật toán KMP là gì?"
++  options={[
++    "Số lần xuất hiện của P[k] trong văn bản T",
++    "Độ dài tiền tố thực sự dài nhất của P[0..k] đồng thời là hậu tố của P[0..k]",
++    "Vị trí đầu tiên xuất hiện P[k]",
++    "Tổng mã ASCII của tiền tố",
++  ]}
++  answer={1}
++  correctNote="Đúng — đây là cầu nối giúp con trỏ j nhảy thẳng về phần đã khớp mà không lùi i."
++  incorrectNote="Chưa đúng — π[k] đo độ dài tiền tố thực sự dài nhất trùng với hậu tố của P[0..k]."
++/>
+diff --git a/src/content/theory/kruskal.mdx b/src/content/theory/kruskal.mdx
+new file mode 100644
+index 0000000..f9275da
+--- /dev/null
++++ b/src/content/theory/kruskal.mdx
+@@ -0,0 +1,46 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Kruskal tham lam chọn từng cạnh rẻ nhất mà không tạo thành vòng khép kín — kết hợp hoàn hảo với cấu trúc Union-Find (DSU).*
++
++## Bài toán
++
++Cho đồ thị vô hướng liên thông gồm `n` đỉnh và `m` cạnh có trọng số. Hãy chọn ra `n - 1` cạnh kết nối toàn bộ `n` đỉnh sao cho **tổng trọng số là nhỏ nhất** (Minimum Spanning Tree — MST).
++
++## Ý tưởng
++
++1. **Sắp xếp** toàn bộ `m` cạnh theo trọng số `w` tăng dần.
++2. Khởi tạo **DSU (Disjoint Set Union)** với mỗi đỉnh là một thành phần riêng.
++3. Duyệt từng cạnh `(u, v, w)`:
++   - Nếu `find(u) != find(v)`: hai đỉnh chưa liên thông → **chấp nhận cạnh** vào MST và `unite(u, v)`.
++   - Ngược lại: bỏ qua để tránh tạo chu trình.
++4. Dừng ngay khi đã chọn đủ `n - 1` cạnh.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Sắp xếp cạnh", "O(E log E)", "Bước tốn thời gian nhất của Kruskal"],
++    ["Kiểm tra DSU", "O(E · α(V))", "Gần như O(1) mỗi cạnh nhờ nén đường đi + gộp theo hạng"],
++    ["Tổng thời gian", "O(E log E)", "Rất hiệu quả với đồ thị thưa; đồ thị dày có thể dùng Prim"],
++  ]}
++/>
++
++## Ứng dụng
++
++- Thiết kế mạng lưới đường cáp, ống nước, lưới điện với chi phí thấp nhất.
++- Phân cụm dữ liệu (Single-Linkage Clustering) và bài toán cây khung bottleneck.
++
++<Quiz
++  question="Trong thuật toán Kruskal, cấu trúc dữ liệu DSU (Union-Find) được dùng để làm gì?"
++  options={[
++    "Sắp xếp trọng số các cạnh theo thứ tự giảm dần",
++    "Kiểm tra nhanh hai đầu mút của một cạnh có thuộc cùng thành phần liên thông hay không (tránh chu trình)",
++    "Tìm đường đi ngắn nhất từ một đỉnh nguồn",
++    "Đếm bậc vào của mỗi đỉnh",
++  ]}
++  answer={1}
++  correctNote="Chính xác — find(u) == find(v) nghĩa là thêm cạnh (u, v) sẽ tạo thành chu trình."
++  incorrectNote="Chưa đúng — DSU giúp kiểm tra liên thông và gộp hai cây thành phần trong O(α(n))."
++/>
+diff --git a/src/content/theory/monotonic-stack.mdx b/src/content/theory/monotonic-stack.mdx
+new file mode 100644
+index 0000000..2c154f9
+--- /dev/null
++++ b/src/content/theory/monotonic-stack.mdx
+@@ -0,0 +1,46 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Mỗi phần tử vào và ra khỏi ngăn xếp đúng một lần — biến những bài toán dò tìm giá trị lớn/nhỏ hơn gần nhất từ O(n²) thành O(n).*
++
++## Bài toán
++
++Cho mảng `a` gồm `n` số nguyên. Với mỗi vị trí `i`, hãy tìm **phần tử đầu tiên nằm bên phải `i` có giá trị lớn hơn `a[i]`** (Next Greater Element). Nếu không tồn tại, kết quả tại `i` là `-1`.
++
++## Ý tưởng
++
++Ta duy trì một **ngăn xếp đơn điệu giảm** (Monotonic Decreasing Stack) lưu **chỉ số** các phần tử đang chờ tìm đáp án:
++
++1. Khi xét phần tử `a[i]`, kiểm tra đỉnh stack `st.top()`.
++2. Nếu `a[st.top()] < a[i]`, tức là `a[i]` chính là phần tử lớn hơn gần nhất bên phải của `st.top()`. Ta ghi nhận đáp án `ans[st.top()] = a[i]` rồi `pop()` ra.
++3. Lặp lại cho đến khi stack rỗng hoặc đỉnh stack `>= a[i]`, sau đó `push(i)` vào stack.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Thời gian", "O(n)", "Mỗi chỉ số được push và pop tối đa đúng 1 lần"],
++    ["Không gian", "O(n)", "Lưu tối đa n chỉ số trên ngăn xếp"],
++    ["So với vét cạn", "O(n²)", "Giảm từ hai vòng lặp lồng nhau xuống tuyến tính"],
++  ]}
++/>
++
++## Ứng dụng thi đấu
++
++- **Next Greater / Smaller Element** (tìm biên trái, biên phải gần nhất).
++- **Largest Rectangle in Histogram** — tính diện tích hình chữ nhật lớn nhất dưới biểu đồ cột.
++- **Sliding Window Maximum** khi kết hợp cùng `deque` đơn điệu (Monotonic Queue).
++
++<Quiz
++  question="Vì sao vòng lặp while lồng bên trong for của Monotonic Stack vẫn có tổng độ phức tạp O(n)?"
++  options={[
++    "Vì ngăn xếp chỉ chứa tối đa 2 phần tử",
++    "Vì mỗi phần tử chỉ được đẩy vào và lấy ra khỏi stack tối đa 1 lần trong suốt thuật toán",
++    "Vì mảng đầu vào bắt buộc phải đã sắp xếp",
++    "Vì thuật toán dùng tìm kiếm nhị phân trên stack",
++  ]}
++  answer={1}
++  correctNote="Chính xác — theo phân tích khấu hao (amortized analysis), tổng số lần pop không bao giờ vượt quá n."
++  incorrectNote="Chưa đúng — hãy đếm tổng số lần push và pop trên toàn bộ n phần tử."
++/>
+diff --git a/src/content/theory/prim.mdx b/src/content/theory/prim.mdx
+new file mode 100644
+index 0000000..bd9275b
+--- /dev/null
++++ b/src/content/theory/prim.mdx
+@@ -0,0 +1,40 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Nếu Kruskal nhặt các cạnh rẻ nhất trên toàn đồ thị, thì Prim nuôi lớn một cây khung duy nhất từ đỉnh xuất phát — luôn kéo thêm đỉnh gần nhất ở biên.*
++
++## Bài toán
++
++Cho đồ thị vô hướng liên thông có trọng số và đỉnh bắt đầu `S`. Tìm **Cây khung nhỏ nhất (MST)** nối tất cả `n` đỉnh với tổng trọng số nhỏ nhất.
++
++## Ý tưởng
++
++1. Duy trì tập đỉnh đã nằm trong cây khung `inMST[]` và hàng đợi ưu tiên **Min-Heap** lưu các cạnh nối từ cây hiện tại ra ngoài.
++2. Bắt đầu từ đỉnh `S`, đẩy các cạnh kề của `S` vào Min-Heap.
++3. Mỗi bước lấy cạnh `(w, u)` có trọng số `w` nhỏ nhất:
++   - Nếu `u` đã thuộc cây khung → bỏ qua.
++   - Ngược lại → đưa `u` vào cây khung, cộng `w` vào kết quả và đẩy các cạnh kề chưa thăm của `u` vào Min-Heap.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Prim + Min-Heap", "O((V + E) log V)", "Tương tự cấu trúc Dijkstra nhưng lưu trọng số cạnh thay vì tổng từ nguồn"],
++    ["Prim mảng (đồ thị dày)", "O(V²)", "Tốt hơn Kruskal khi E ≈ V²"],
++    ["Bộ nhớ", "O(V + E)", "Danh sách kề và Min-Heap"],
++  ]}
++/>
++
++<Quiz
++  question="Điểm khác biệt chính giữa Prim và Dijkstra trong cách dùng Min-Heap là gì?"
++  options={[
++    "Prim không dùng Min-Heap",
++    "Dijkstra ưu tiên theo tổng khoảng cách từ nguồn dist[v], còn Prim ưu tiên theo trọng số riêng của cạnh nối vào cây",
++    "Prim chỉ chạy trên đồ thị có hướng",
++    "Dijkstra tìm cây khung nhỏ nhất",
++  ]}
++  answer={1}
++  correctNote="Chính xác — Prim chỉ quan tâm chi phí ngắn nhất để nối thêm một đỉnh mới vào cây khung hiện tại."
++  incorrectNote="Chưa đúng — hãy so sánh khóa sắp xếp trong Min-Heap của hai thuật toán."
++/>
+diff --git a/src/content/theory/recursion-overview.mdx b/src/content/theory/recursion-overview.mdx
+new file mode 100644
+index 0000000..c4e6d0d
+--- /dev/null
++++ b/src/content/theory/recursion-overview.mdx
+@@ -0,0 +1,26 @@
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Đệ quy chia bài toán lớn thành bài toán con cùng cấu trúc cho đến khi chạm điều kiện dừng; còn Quay lui (Backtracking) là đệ quy có bước "hoàn tác" để dò mọi nhánh khả dĩ.*
++
++## Ba thành phần của một hàm Đệ quy
++
++1. **Base Case (Điều kiện dừng):** Trường hợp nhỏ nhất có thể giải trực tiếp mà không gọi đệ quy nữa (ví dụ `n == 1` trong Tháp Hà Nội).
++2. **Lời gọi thu nhỏ (Recursive Step):** Đưa bài toán kích thước `n` về kích thước nhỏ hơn (`n - 1`, `n / 2`).
++3. **Ngăn xếp gọi hàm (Call Stack):** Mỗi lời gọi được lưu trạng thái lên Call Stack và trả ngược về theo nguyên tắc LIFO.
++
++## Từ Đệ quy sang Quay lui (Backtracking)
++
++Khi bài toán yêu cầu liệt kê cấu hình hoặc tìm cách xếp đặt hợp lệ (như **N-Queens**, **Sinh tập con**), ta mở rộng đệ quy theo khung **Chọn → Đi sâu → Hoàn tác**:
++
++- Thử chọn một ứng viên hợp lệ và ghi vào trạng thái hiện tại.
++- Gọi đệ quy giải tiếp phần còn lại.
++- Rút lại lựa chọn vừa thử để nhường chỗ cho nhánh tiếp theo.
++
++<ComplexityTable
++  headers={["Bài toán trong nhóm", "Mô hình", "Độ phức tạp"]}
++  rows={[
++    ["Tháp Hà Nội", "Đệ quy nhị phân 2 nhánh", "O(2ⁿ − 1)"],
++    ["Sinh tập con (Subsets)", "Quay lui chọn / bỏ", "O(n · 2ⁿ)"],
++    ["N-Queens", "Quay lui kết hợp cắt tỉa", "Nhỏ hơn n! nhờ loại nhánh vi phạm"],
++  ]}
++/>
+diff --git a/src/content/theory/subsets-backtracking.mdx b/src/content/theory/subsets-backtracking.mdx
+new file mode 100644
+index 0000000..79436d3
+--- /dev/null
++++ b/src/content/theory/subsets-backtracking.mdx
+@@ -0,0 +1,41 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Ba dòng lệnh ngắn gọn: `push` để thử, đệ quy để đi sâu, `pop` để quay lại ngã ba trước đó — đó là toàn bộ xương sống của thuật toán Quay lui.*
++
++## Bài toán
++
++Cho mảng `a` gồm `n` phần tử phân biệt. Hãy liệt kê **toàn bộ `2ⁿ` tập con** của `a`.
++
++## Ý tưởng
++
++Tại chỉ số `idx`, ta lần lượt xét từng phần tử `a[i]` (`i` chạy từ `idx` đến `n - 1`):
++
++1. **Ghi nhận** tập con đang có trong `cur`.
++2. **Chọn**: đẩy `a[i]` vào `cur`.
++3. **Đi sâu**: gọi `backtrack(i + 1, a, cur)` để chọn tiếp các phần tử đứng sau `i`.
++4. **Hoàn tác**: gọi `cur.pop_back()` để trả ngăn xếp về trạng thái trước khi chọn `a[i]`.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Số tập con", "2ⁿ", "Mỗi phần tử có 2 trạng thái: được chọn hoặc không"],
++    ["Thời gian sao chép", "O(n · 2ⁿ)", "Ghi nhận mỗi cấu hình có tối đa n phần tử"],
++    ["Không gian Call Stack", "O(n)", "Độ sâu đệ quy tối đa bằng n"],
++  ]}
++/>
++
++<Quiz
++  question="Vì sao sau lệnh gọi backtrack(i + 1, a, cur) bắt buộc phải có cur.pop_back()?"
++  options={[
++    "Để sắp xếp mảng cur theo thứ tự tăng dần",
++    "Để hoàn tác lựa chọn a[i], khôi phục trạng thái cur trước khi thử nhánh a[i + 1]",
++    "Để tránh tràn bộ nhớ heap",
++    "Để đếm số phần tử của mảng a",
++  ]}
++  answer={1}
++  correctNote="Chính xác — nếu không pop_back(), a[i] vẫn dính trong cur khi sang nhánh khác."
++  incorrectNote="Chưa đúng — thao tác pop_back() chính là bước Hoàn tác (Unchoose) trong quay lui."
++/>
+diff --git a/src/content/theory/topo-sort.mdx b/src/content/theory/topo-sort.mdx
+new file mode 100644
+index 0000000..9ffb44e
+--- /dev/null
++++ b/src/content/theory/topo-sort.mdx
+@@ -0,0 +1,46 @@
++import { Quiz } from "@/components/Quiz";
++import { ComplexityTable } from "@/components/ComplexityTable";
++
++> *Sắp xếp Topo giải bài toán phụ thuộc: làm việc A trước mới được làm việc B, đồng thời phát hiện ngay nếu đồ thị bị vòng lặp phụ thuộc (chu trình).*
++
++## Bài toán
++
++Cho đồ thị có hướng gồm `n` đỉnh và `m` cạnh `(u → v)` biểu diễn điều kiện **công việc `u` phải hoàn thành trước công việc `v`**. Hãy tìm một thứ tự thực hiện hợp lệ cho tất cả công việc.
++
++## Ý tưởng (Thuật toán Kahn — BFS)
++
++1. Tính **bậc vào (`indegree[v]`)** — số công việc cần xong trước `v`.
++2. Đưa mọi đỉnh có `indegree == 0` vào hàng đợi `queue` (không phụ thuộc ai).
++3. Lặp: lấy `u` từ `queue`, ghi vào kết quả, giảm `indegree[v]` của mọi đỉnh kề `v`. Nếu `indegree[v]` chạm `0`, đẩy `v` vào `queue`.
++
++Nếu cuối cùng số đỉnh xếp được **nhỏ hơn `n`**, chắc chắn đồ thị chứa **chu trình** và không tồn tại thứ tự Topo.
++
++## Độ phức tạp
++
++<ComplexityTable
++  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
++  rows={[
++    ["Thời gian", "O(V + E)", "Duyệt qua mỗi đỉnh và mỗi cạnh có hướng đúng một lần"],
++    ["Không gian", "O(V)", "Lưu mảng bậc vào indeg[] và hàng đợi queue"],
++    ["Điều kiện", "DAG", "Chỉ tồn tại trên đồ thị có hướng không chu trình"],
++  ]}
++/>
++
++## Ứng dụng
++
++- Lên lịch biên dịch module, quản lý phụ thuộc gói phần mềm.
++- Xác định thứ tự tính **Quy hoạch động trên DAG** (DP on DAG).
++- Kiểm tra chu trình trong đồ thị có hướng.
++
++<Quiz
++  question="Khi kết thúc thuật toán Kahn, dấu hiệu nào cho biết đồ thị có hướng chứa chu trình?"
++  options={[
++    "Có đỉnh có bậc vào ban đầu lớn hơn 1",
++    "Số lượng đỉnh trong kết quả Topo nhỏ hơn tổng số đỉnh V",
++    "Hàng đợi ban đầu có nhiều hơn 1 đỉnh",
++    "Đồ thị có nhiều hơn V cạnh",
++  ]}
++  answer={1}
++  correctNote="Đúng — các đỉnh nằm trong hoặc phụ thuộc vào chu trình không bao giờ có bậc vào giảm về 0."
++  incorrectNote="Chưa đúng — khi có chu trình, hàng đợi sẽ cạn trước khi thăm hết V đỉnh."
++/>

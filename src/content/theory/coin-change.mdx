@@ -1,0 +1,40 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Tham lam chọn đồng xu mệnh giá lớn nhất không phải lúc nào cũng đúng (ví dụ xu [1, 3, 4] đổi tổng 6: tham lam lấy 4+1+1 = 3 xu, trong khi tối ưu là 3+3 = 2 xu). Quy hoạch động giải quyết triệt để mọi bộ mệnh giá.*
+
+## Bài toán
+
+Cho số tiền mục tiêu `S` và các mệnh giá đồng xu `coins[]` (mỗi loại dùng không giới hạn). Tìm **số đồng xu ít nhất** để ghép được đúng tổng `S`.
+
+## Công thức truy hồi
+
+Đặt `dp[s]` là số đồng xu ít nhất cần dùng để tạo ra tổng `s`:
+
+- **Cơ sở:** `dp[0] = 0`, các vị trí `dp[1..S] = ∞`.
+- **Chuyển trạng thái:** Với mỗi tổng `s` từ `1` đến `S` và mỗi đồng xu `c`:
+  Nếu `s >= c`, cập nhật `dp[s] = min(dp[s], dp[s - c] + 1)`.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Thời gian", "O(S · k)", "Với S là tổng mục tiêu và k là số loại mệnh giá xu"],
+    ["Không gian", "O(S)", "Chỉ cần mảng 1 chiều dp[0..S]"],
+    ["So với Tham lam", "Luôn tối ưu", "Đúng với mọi bộ mệnh giá bất kỳ"],
+  ]}
+/>
+
+<Quiz
+  question="Với các đồng xu [1, 3, 4] và tổng S = 6, giá trị dp[6] là bao nhiêu?"
+  options={[
+    "3 đồng (4 + 1 + 1)",
+    "2 đồng (3 + 3)",
+    "6 đồng (1 × 6)",
+    "Không đổi được",
+  ]}
+  answer={1}
+  correctNote="Đúng — dp[6] thử dp[6 - 3] + 1 = dp[3] + 1 = 2 đồng xu."
+  incorrectNote="Chưa đúng — hãy thử trừ từng mệnh giá xu (1, 3, 4) từ 6."
+/>

@@ -1,0 +1,45 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Khi đối chiếu sai ở ký tự thứ j, đừng quay lại từ đầu — hãy tận dụng phần tiền tố đã khớp trước đó để nhảy thẳng tới vị trí tiếp theo.*
+
+## Bài toán
+
+Cho văn bản `T` độ dài `n` và chuỗi mẫu `P` độ dài `m`. Tìm tất cả vị trí mà `P` xuất hiện liên tiếp trong `T`. Thuật toán ngây thơ mất `O(n · m)`, nhưng **KMP** giải quyết trong **`O(n + m)`**.
+
+## Ý tưởng: Hàm tiền tố `π[]` (Prefix Function)
+
+- `π[k]` là độ dài của **tiền tố thực sự dài nhất** của đoạn `P[0..k]` đồng thời là **hậu tố** của chính đoạn đó.
+- Khi đang so sánh `T[i]` với `P[j]` mà không khớp:
+  - Toàn bộ đoạn `P[0..j-1]` vừa khớp với `T`.
+  - Nhờ `π[j-1]`, ta biết ngay đoạn đầu dài `π[j-1]` của `P` chắc chắn vẫn khớp với phần cuối vừa duyệt của `T`, nên chỉ cần đặt `j = π[j-1]` mà **không bao giờ lùi con trỏ `i`** trên `T`.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Tính bảng π[]", "O(m)", "Xây dựng tiền xử lý trên mẫu P"],
+    ["Khớp trên T", "O(n)", "Con trỏ i chỉ tiến tới, tổng số lần lùi j ≤ n"],
+    ["Tổng thể", "O(n + m)", "Không phụ thuộc kích thước bảng chữ cái"],
+  ]}
+/>
+
+## Ứng dụng
+
+- Tìm kiếm chuỗi chính xác trong thời gian tuyến tính.
+- Tìm chu kỳ nhỏ nhất của xâu (`n - π[n - 1]`).
+- Kết hợp với Quy hoạch động (KMP Automaton) trong các bài đếm xâu Olympiad.
+
+<Quiz
+  question="Ý nghĩa của giá trị π[k] trong bảng prefix của thuật toán KMP là gì?"
+  options={[
+    "Số lần xuất hiện của P[k] trong văn bản T",
+    "Độ dài tiền tố thực sự dài nhất của P[0..k] đồng thời là hậu tố của P[0..k]",
+    "Vị trí đầu tiên xuất hiện P[k]",
+    "Tổng mã ASCII của tiền tố",
+  ]}
+  answer={1}
+  correctNote="Đúng — đây là cầu nối giúp con trỏ j nhảy thẳng về phần đã khớp mà không lùi i."
+  incorrectNote="Chưa đúng — π[k] đo độ dài tiền tố thực sự dài nhất trùng với hậu tố của P[0..k]."
+/>

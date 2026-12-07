@@ -1,0 +1,46 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Mỗi phần tử vào và ra khỏi ngăn xếp đúng một lần — biến những bài toán dò tìm giá trị lớn/nhỏ hơn gần nhất từ O(n²) thành O(n).*
+
+## Bài toán
+
+Cho mảng `a` gồm `n` số nguyên. Với mỗi vị trí `i`, hãy tìm **phần tử đầu tiên nằm bên phải `i` có giá trị lớn hơn `a[i]`** (Next Greater Element). Nếu không tồn tại, kết quả tại `i` là `-1`.
+
+## Ý tưởng
+
+Ta duy trì một **ngăn xếp đơn điệu giảm** (Monotonic Decreasing Stack) lưu **chỉ số** các phần tử đang chờ tìm đáp án:
+
+1. Khi xét phần tử `a[i]`, kiểm tra đỉnh stack `st.top()`.
+2. Nếu `a[st.top()] < a[i]`, tức là `a[i]` chính là phần tử lớn hơn gần nhất bên phải của `st.top()`. Ta ghi nhận đáp án `ans[st.top()] = a[i]` rồi `pop()` ra.
+3. Lặp lại cho đến khi stack rỗng hoặc đỉnh stack `>= a[i]`, sau đó `push(i)` vào stack.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Thời gian", "O(n)", "Mỗi chỉ số được push và pop tối đa đúng 1 lần"],
+    ["Không gian", "O(n)", "Lưu tối đa n chỉ số trên ngăn xếp"],
+    ["So với vét cạn", "O(n²)", "Giảm từ hai vòng lặp lồng nhau xuống tuyến tính"],
+  ]}
+/>
+
+## Ứng dụng thi đấu
+
+- **Next Greater / Smaller Element** (tìm biên trái, biên phải gần nhất).
+- **Largest Rectangle in Histogram** — tính diện tích hình chữ nhật lớn nhất dưới biểu đồ cột.
+- **Sliding Window Maximum** khi kết hợp cùng `deque` đơn điệu (Monotonic Queue).
+
+<Quiz
+  question="Vì sao vòng lặp while lồng bên trong for của Monotonic Stack vẫn có tổng độ phức tạp O(n)?"
+  options={[
+    "Vì ngăn xếp chỉ chứa tối đa 2 phần tử",
+    "Vì mỗi phần tử chỉ được đẩy vào và lấy ra khỏi stack tối đa 1 lần trong suốt thuật toán",
+    "Vì mảng đầu vào bắt buộc phải đã sắp xếp",
+    "Vì thuật toán dùng tìm kiếm nhị phân trên stack",
+  ]}
+  answer={1}
+  correctNote="Chính xác — theo phân tích khấu hao (amortized analysis), tổng số lần pop không bao giờ vượt quá n."
+  incorrectNote="Chưa đúng — hãy đếm tổng số lần push và pop trên toàn bộ n phần tử."
+/>

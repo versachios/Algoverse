@@ -1,0 +1,39 @@
+import { Quiz } from "@/components/Quiz";
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Chỉ 6 dòng vòng lặp lồng nhau nhưng tính được đường đi ngắn nhất giữa mọi cặp đỉnh — và xử lý được cả cạnh trọng số âm (miễn không có chu trình âm).*
+
+## Bài toán
+
+Cho đồ thị có hướng gồm `n` đỉnh (`n ≤ 400`). Hãy tính `dist[i][j]` là độ dài đường đi ngắn nhất từ `i` đến `j` cho **tất cả các cặp `(i, j)`**.
+
+## Ý tưởng Quy hoạch động qua đỉnh trung gian `k`
+
+- Lần lượt cho phép sử dụng các đỉnh `{0, 1, ..., k}` làm **trạm trung chuyển**.
+- Với mỗi cặp `(i, j)`, kiểm tra xem đường đi `i → k → j` có ngắn hơn đường hiện tại `i → j` không:
+  `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`.
+- Bắt buộc vòng lặp **`k` phải nằm ngoài cùng** để khi xét `k`, mọi đường đi trung gian chỉ đi qua `{0..k-1}` đã được tối ưu xong.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Tiêu chí", "Độ phức tạp", "Ghi chú"]}
+  rows={[
+    ["Thời gian", "O(V³)", "Ba vòng lặp lồng nhau k, i, j; phù hợp khi V ≤ 400"],
+    ["Không gian", "O(V²)", "Lưu ma trận khoảng cách dist[V][V]"],
+    ["Trọng số âm", "Hỗ trợ", "Đúng khi không có chu trình âm (phát hiện nếu dist[i][i] < 0)"],
+  ]}
+/>
+
+<Quiz
+  question="Trong thuật toán Floyd-Warshall, thứ tự ba vòng lặp lồng nhau bắt buộc phải đặt biến nào ở ngoài cùng?"
+  options={[
+    "Đỉnh xuất phát i",
+    "Đỉnh đích j",
+    "Đỉnh trung gian k",
+    "Thứ tự nào cũng cho kết quả giống nhau",
+  ]}
+  answer={2}
+  correctNote="Đúng — đặt k ở ngoài cùng đảm bảo công thức chuyển trạng thái DP tăng dần tập đỉnh trung gian."
+  incorrectNote="Chưa đúng — đổi k vào trong sẽ bỏ sót các đường đi ghép nhiều trạm trung gian."
+/>

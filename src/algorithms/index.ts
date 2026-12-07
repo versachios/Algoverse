@@ -37,6 +37,14 @@ import { stackAlg } from "./stack";
 import { queueAlg } from "./queue";
 import { linkedListAlg } from "./linked-list";
 import { bigOPlayground } from "./big-o-playground";
+import { monotonicStack } from "./monotonic-stack";
+import { topoSort } from "./topo-sort";
+import { kruskal } from "./kruskal";
+import { kmp } from "./kmp";
+import { subsetsBacktracking } from "./subsets-backtracking";
+import { coinChange } from "./coin-change";
+import { prim } from "./prim";
+import { floydWarshall } from "./floyd-warshall";
 import type { AlgorithmModule } from "./types";
 
 export const algorithmRegistry: Record<string, AlgorithmModule> = {
@@ -79,6 +87,14 @@ export const algorithmRegistry: Record<string, AlgorithmModule> = {
   queue: queueAlg,
   "linked-list": linkedListAlg,
   "big-o-playground": bigOPlayground,
+  "monotonic-stack": monotonicStack,
+  "topo-sort": topoSort,
+  kruskal,
+  kmp,
+  "subsets-backtracking": subsetsBacktracking,
+  "coin-change": coinChange,
+  prim,
+  "floyd-warshall": floydWarshall,
 };
 
 export function getAlgorithm(slug: string): AlgorithmModule {

@@ -58,6 +58,7 @@ export const catalogue: CatalogueEntry[] = [
       { slug: "linked-list", name: "Linked List", ready: true },
     ],
   },
+  { slug: "monotonic-stack", name: "Monotonic Stack (Ngăn xếp đơn điệu)", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
   { slug: "union-find", name: "Union-Find / DSU", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "bst", name: "Binary Search Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "avl-tree", name: "AVL Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
@@ -96,8 +97,21 @@ export const catalogue: CatalogueEntry[] = [
       { slug: "heap-sort", name: "Heap Sort", ready: true },
     ],
   },
-  { slug: "recursion-backtracking", name: "Recursion & Backtracking", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
-  { slug: "tower-of-hanoi", name: "Tháp Hà Nội (Tower of Hanoi)", group: "Sorting", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
+  {
+    slug: "recursion",
+    name: "Đệ quy & Quay lui",
+    group: "Sorting",
+    category: "Giải thuật",
+    level: "Cơ bản",
+    renderMode: "3d",
+    ready: true,
+    previewSlug: "tower-of-hanoi",
+    subLessons: [
+      { slug: "tower-of-hanoi", name: "Tháp Hà Nội (Tower of Hanoi)", ready: true },
+      { slug: "recursion-backtracking", name: "N-Queens (Quay lui)", ready: true },
+      { slug: "subsets-backtracking", name: "Sinh tập con (Quay lui)", ready: true },
+    ],
+  },
 
   // ---- Giải thuật: Tìm kiếm ----
   { slug: "linear-search", name: "Linear Search", group: "Searching", category: "Giải thuật", level: "Cơ bản", renderMode: "2.5d", ready: true },
@@ -123,11 +137,16 @@ export const catalogue: CatalogueEntry[] = [
   { slug: "sliding-window", name: "Sliding Window", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
   { slug: "kadane", name: "Kadane's Algorithm", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
   { slug: "prefix-sum", name: "Prefix Sum / Difference Array", group: "Two Pointers", category: "Giải thuật", level: "Cấp 2 - Cấp 3", renderMode: "2.5d", ready: true },
+  { slug: "kmp", name: "KMP — Khớp mẫu chuỗi (Prefix Function)", group: "Two Pointers", category: "Giải thuật", level: "Olympiad", renderMode: "2.5d", ready: true },
 
   // ---- Giải thuật: Đồ thị ----
   { slug: "bfs", name: "BFS — Duyệt theo bề rộng", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "dfs", name: "DFS — Duyệt theo chiều sâu", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "dijkstra", name: "Dijkstra (Đường đi ngắn nhất)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+  { slug: "topo-sort", name: "Topological Sort (Kahn BFS)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+  { slug: "kruskal", name: "Kruskal — Cây khung nhỏ nhất (MST)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+  { slug: "prim", name: "Prim — Cây khung nhỏ nhất (MST)", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
+  { slug: "floyd-warshall", name: "Floyd-Warshall — Mọi cặp đỉnh", group: "Graph", category: "Giải thuật", level: "Olympiad", renderMode: "3d", ready: true },
 
   // ---- Giải thuật: Quy hoạch động ----
   {
@@ -140,6 +159,7 @@ export const catalogue: CatalogueEntry[] = [
     ready: true,
     previewSlug: "knapsack",
     subLessons: [
+      { slug: "coin-change", name: "Coin Change — Đổi tiền tối thiểu", ready: true },
       { slug: "lis", name: "LIS — Dãy con tăng dài nhất", ready: true },
       { slug: "lcs", name: "LCS — Dãy con chung dài nhất", ready: true },
       { slug: "knapsack", name: "0/1 Knapsack", ready: true },

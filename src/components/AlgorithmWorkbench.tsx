@@ -113,6 +113,14 @@ const DEFAULT_INPUTS: Record<string, number[]> = {
   queue: [1, 10, 1, 22, 1, 35, 3, 0, 2, 0, 1, 48],
   "linked-list": [1, 10, 1, 25, 2, 5, 3, 25, 4, 10, 1, 40],
   "big-o-playground": [40],
+  "monotonic-stack": [2, 5, 3, 7, 1, 6, 4],
+  "topo-sort": [0, 6, 6, 0, 1, 0, 0, 2, 0, 1, 3, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0],
+  kruskal: [0, 6, 8, 0, 1, 4, 0, 2, 2, 1, 2, 1, 1, 3, 5, 2, 4, 6, 3, 4, 3, 3, 5, 2, 4, 5, 4],
+  kmp: [3, 1, 2, 1, 1, 2, 3, 1, 2, 1, 2, 1],
+  "subsets-backtracking": [1, 2, 3],
+  "coin-change": [8, 1, 3, 4],
+  prim: [0, 6, 8, 0, 1, 4, 0, 2, 2, 1, 2, 1, 1, 3, 5, 2, 4, 6, 3, 4, 3, 3, 5, 2, 4, 5, 4],
+  "floyd-warshall": [4, 0, 1, 3, 0, 3, 7, 1, 0, 8, 1, 2, 2, 2, 0, 5, 2, 3, 1, 3, 0, 2],
 };
 
 type InputFieldSpec = {
@@ -237,6 +245,39 @@ const INPUT_FIELDS: Record<string, InputFieldSpec[]> = {
   queue: [{ label: "Cặp thao tác (loại, x) — 1=push, 2=pop, 3=front", fixed: 0 }],
   "linked-list": [{ label: "Cặp thao tác (loại, x) — 1=cuối, 2=đầu, 3=tìm, 4=xóa", fixed: 0 }],
   "big-o-playground": [{ label: "n tối đa (8 đến 200)", fixed: 1 }],
+  "monotonic-stack": [{ label: "Mảng a (tìm Next Greater Element)", fixed: 0 }],
+  "topo-sort": [
+    { label: "S — đỉnh tham chiếu", fixed: 1 },
+    { label: "N — số đỉnh (2..10)", fixed: 1 },
+    { label: "E — số cạnh có hướng", fixed: 1 },
+    { label: "Các cạnh (u, v, 0)", fixed: 0 },
+  ],
+  kruskal: [
+    { label: "S — đỉnh tham chiếu", fixed: 1 },
+    { label: "N — số đỉnh (2..10)", fixed: 1 },
+    { label: "E — số cạnh có trọng số", fixed: 1 },
+    { label: "Các cạnh (u, v, w)", fixed: 0 },
+  ],
+  kmp: [
+    { label: "m — độ dài mẫu P", fixed: 1 },
+    { label: "Mẫu P", fixed: 0, countFromPrevious: true },
+    { label: "Văn bản T", fixed: 0 },
+  ],
+  "subsets-backtracking": [{ label: "Mảng a (tối đa 4 số)", fixed: 0 }],
+  "coin-change": [
+    { label: "S — tổng cần đổi (2..12)", fixed: 1 },
+    { label: "Mệnh giá các đồng xu", fixed: 0 },
+  ],
+  prim: [
+    { label: "S — đỉnh nguồn", fixed: 1 },
+    { label: "N — số đỉnh (2..10)", fixed: 1 },
+    { label: "E — số cạnh", fixed: 1 },
+    { label: "Các cạnh (u, v, w)", fixed: 0 },
+  ],
+  "floyd-warshall": [
+    { label: "N — số đỉnh (3..5)", fixed: 1 },
+    { label: "Các cạnh có hướng (u, v, w)", fixed: 0 },
+  ],
 };
 
 const FALLBACK_FIELDS: InputFieldSpec[] = [{ label: "Mảng a", fixed: 0 }];
@@ -319,6 +360,20 @@ function generateRandomInput(slug: string, fallback: number[]): number[] {
     const a = randInt(5, 25);
     const b = randInt(5, 25);
     return [1, a, 1, b, 2, randInt(1, 9), 3, b, 4, a];
+  }
+  if (slug === "monotonic-stack") {
+    return Array.from({ length: 7 }, () => randInt(1, 15));
+  }
+  if (slug === "subsets-backtracking") {
+    const set = new Set<number>();
+    while (set.size < 3) set.add(randInt(1, 9));
+    return Array.from(set).sort((a, b) => a - b);
+  }
+  if (slug === "coin-change") {
+    const s = randInt(7, 11);
+    const c2 = randInt(2, 3);
+    const c3 = randInt(4, 5);
+    return [s, 1, c2, c3];
   }
   if (slug === "big-o-playground") {
     return [randInt(16, 120)];
