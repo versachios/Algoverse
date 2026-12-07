@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { catalogue } from "@/algorithms/catalogue";
-import { linkedListAlgo } from "@/algorithms/linked-list";
+import { linkedListAlg } from "@/algorithms/linked-list";
 import { LessonGroupShell } from "@/components/LessonGroupShell";
 import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
 import TheoryContent from "@/content/theory/linked-list.mdx";
@@ -21,16 +21,16 @@ export default function LinkedListPage() {
       summary={entry.name}
       basePath="/algorithms/stack-queue-linked-list"
       subLessons={entry.subLessons ?? []}
-      activeSlug={linkedListAlgo.meta.slug}
+      activeSlug={linkedListAlg.meta.slug}
       theory={null}
       active={{
-        meta: linkedListAlgo.meta,
+        meta: linkedListAlg.meta,
         theory: (
           <div className="max-w-3xl">
             <TheoryContent />
           </div>
         ),
-        simulation: <AlgorithmWorkbench slug={linkedListAlgo.meta.slug} />,
+        simulation: <AlgorithmWorkbench slug={linkedListAlg.meta.slug} />,
       }}
     />
   );

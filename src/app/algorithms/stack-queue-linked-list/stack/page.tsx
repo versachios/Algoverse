@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { catalogue } from "@/algorithms/catalogue";
-import { stackAlgo } from "@/algorithms/stack";
+import { stackAlg } from "@/algorithms/stack";
 import { LessonGroupShell } from "@/components/LessonGroupShell";
 import { AlgorithmWorkbench } from "@/components/AlgorithmWorkbench";
 import TheoryContent from "@/content/theory/stack.mdx";
@@ -21,16 +21,16 @@ export default function StackPage() {
       summary={entry.name}
       basePath="/algorithms/stack-queue-linked-list"
       subLessons={entry.subLessons ?? []}
-      activeSlug={stackAlgo.meta.slug}
+      activeSlug={stackAlg.meta.slug}
       theory={null}
       active={{
-        meta: stackAlgo.meta,
+        meta: stackAlg.meta,
         theory: (
           <div className="max-w-3xl">
             <TheoryContent />
           </div>
         ),
-        simulation: <AlgorithmWorkbench slug={stackAlgo.meta.slug} />,
+        simulation: <AlgorithmWorkbench slug={stackAlg.meta.slug} />,
       }}
     />
   );

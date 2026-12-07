@@ -391,18 +391,22 @@ export function AlgorithmWorkbench({
   const { load, steps, cursor } = usePlaybackStore();
   const markCompleted = useAppStore((s) => s.markCompleted);
 
+  const [prevSlug, setPrevSlug] = useState(slug);
   const [fieldTexts, setFieldTexts] = useState<string[]>(() =>
     splitPacked(defaultInput, fields)
   );
   const [error, setError] = useState<string | null>(null);
 
+  if (prevSlug !== slug) {
+    setPrevSlug(slug);
+    setFieldTexts(splitPacked(defaultInput, fields));
+    setError(null);
+  }
+
   const fixedTotal = fields.reduce((s, f) => s + f.fixed, 0);
 
   useEffect(() => {
     const def = DEFAULT_INPUTS[slug] ?? [6, 2, 9, 4, 1, 7, 3];
-    const flds = INPUT_FIELDS[slug] ?? FALLBACK_FIELDS;
-    setFieldTexts(splitPacked(def, flds));
-    setError(null);
     load(getAlgorithm(slug), def);
   }, [slug, load]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -25,14 +25,16 @@ export function TopicBrowser() {
 
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<CatalogueEntry["level"] | "Tất cả">("Tất cả");
+  const [prevCategoryParam, setPrevCategoryParam] = useState(categoryParam);
   const [category, setCategory] = useState<Category | "Tất cả">(initialCategory);
   const completedLessons = useAppStore((s) => s.completedLessons);
 
-  useEffect(() => {
+  if (prevCategoryParam !== categoryParam) {
+    setPrevCategoryParam(categoryParam);
     if (categoryParam === "Cấu trúc dữ liệu" || categoryParam === "Giải thuật") {
       setCategory(categoryParam);
     }
-  }, [categoryParam]);
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

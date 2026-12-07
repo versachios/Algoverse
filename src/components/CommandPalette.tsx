@@ -25,22 +25,26 @@ export function CommandPalette() {
     hydrate();
   }, [hydrate]);
 
+  const closePalette = () => {
+    setQuery("");
+    setOpen(false);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen(!useAppStore.getState().commandOpen);
+        const nextOpen = !useAppStore.getState().commandOpen;
+        if (!nextOpen) setQuery("");
+        setOpen(nextOpen);
       } else if (e.key === "Escape" && useAppStore.getState().commandOpen) {
+        setQuery("");
         setOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [setOpen]);
-
-  useEffect(() => {
-    if (!open) setQuery("");
-  }, [open]);
 
   const targets = useMemo<SearchTarget[]>(() => {
     const list: SearchTarget[] = [
@@ -91,7 +95,7 @@ export function CommandPalette() {
   return (
     <div
       className="fixed inset-0 z-50 bg-black/55 flex items-start justify-center pt-20 px-4"
-      onClick={() => setOpen(false)}
+      onClick={closePalette}
       role="dialog"
       aria-modal="true"
       aria-label="Tìm nhanh thuật toán"
@@ -114,7 +118,7 @@ export function CommandPalette() {
           />
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={closePalette}
             className="text-[var(--color-muted)] hover:text-[var(--color-text)] p-1 cursor-pointer"
             aria-label="Đóng hộp tìm kiếm"
           >
@@ -134,7 +138,7 @@ export function CommandPalette() {
                 type="button"
                 onClick={() => {
                   router.push(item.path);
-                  setOpen(false);
+                  closePalette();
                 }}
                 className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--color-panel-raised)] transition-colors cursor-pointer"
               >

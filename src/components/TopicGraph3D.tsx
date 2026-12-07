@@ -110,7 +110,6 @@ function Planet({
   radius,
   paused,
   completed,
-  theme,
   onHover,
   onNavigate,
 }: {
@@ -118,7 +117,6 @@ function Planet({
   radius: number;
   paused: boolean;
   completed: boolean;
-  theme: "dark" | "light";
   onHover: (p: PlanetItem | null) => void;
   onNavigate: (slug: string) => void;
 }) {
@@ -211,7 +209,6 @@ function Scene({
               radius={radius}
               paused={paused}
               completed={completedLessons.includes(planet.slug)}
-              theme={theme}
               onHover={onHover}
               onNavigate={(slug) => router.push(`/algorithms/${slug}`)}
             />
