@@ -1,0 +1,38 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+import { Quiz } from "@/components/Quiz";
+
+> *Stack giống như một chồng sách: bạn chỉ đặt thêm quyển mới lên trên cùng và chỉ lấy quyển ở trên cùng ra trước.*
+
+## Nguyên tắc LIFO
+
+**Stack** (ngăn xếp) tuân theo quy tắc **LIFO — Last In, First Out** (vào sau, ra trước). Mọi thao tác đều chỉ diễn ra tại một đầu duy nhất gọi là **đỉnh (TOP)**:
+
+- `push(x)`: Đặt phần tử `x` lên đỉnh Stack.
+- `pop()`: Gỡ phần tử đang ở đỉnh Stack.
+- `top()`: Đọc giá trị ở đỉnh mà không xóa nó.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Thao tác", "Thời gian", "Ghi chú"]}
+  rows={[
+    ["push(x)", "O(1)", "Thêm trực tiếp vào đỉnh"],
+    ["pop()", "O(1)", "Xóa trực tiếp ở đỉnh"],
+    ["top() / empty()", "O(1)", "Đọc trực tiếp"],
+    ["Không gian", "O(n)", "Tỉ lệ với số phần tử hiện có"],
+  ]}
+/>
+
+## Ứng dụng trong lập trình thi đấu
+
+- **Kiểm tra dấu ngoặc hợp lệ** `()[]{}`: gặp ngoặc mở thì `push`, gặp ngoặc đóng thì đối chiếu với `top()` rồi `pop`.
+- **Monotonic Stack**: tìm phần tử lớn hơn/nhỏ hơn gần nhất bên trái hoặc phải trong **O(n)** (bài toán Hình chữ nhật lớn nhất trong Histogram).
+- **Call Stack**: cách hệ điều hành lưu trạng thái các hàm đệ quy.
+
+<Quiz
+  question="Nếu lần lượt push(10), push(20), push(30) rồi gọi pop() một lần, giá trị top() hiện tại là bao nhiêu?"
+  options={["10", "20", "30", "Stack rỗng"]}
+  answer={1}
+  correctNote="Chính xác — 30 vào sau cùng nên bị pop() ra trước, còn lại 20 ở đỉnh!"
+  incorrectNote="Chưa đúng — hãy nhớ nguyên tắc LIFO: phần tử vào sau cùng (30) sẽ ra đầu tiên."
+/>

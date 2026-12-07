@@ -1,0 +1,27 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+
+> *Ba cấu trúc dữ liệu tuyến tính nền tảng nhất: hiểu rõ quy tắc vào-ra và cách tổ chức bộ nhớ của Stack, Queue và Linked List là chìa khóa cho BFS, DFS, đồ thị và xử lý biểu thức.*
+
+## Tổng quan 3 cấu trúc tuyến tính
+
+Chọn một dạng con ở thanh bên phải để chạy mô phỏng từng bước và xem code C++ tương ứng.
+
+### 1. Stack (Ngăn xếp — LIFO)
+Hoạt động như chồng đĩa: phần tử **đẩy vào sau cùng sẽ được lấy ra đầu tiên** (Last In, First Out). Dùng nhiều trong khử đệ quy, duyệt DFS, kiểm tra ngoặc đúng, và Monotonic Stack.
+
+### 2. Queue (Hàng đợi — FIFO)
+Hoạt động như xếp hàng: phần tử **vào trước sẽ ra trước** (First In, First Out). Là xương sống của thuật toán tìm đường ngắn nhất không trọng số **BFS**.
+
+### 3. Linked List (Danh sách liên kết)
+Lưu các nút rải rác trong bộ nhớ và nối với nhau qua con trỏ `next`. Cho phép chèn/xóa đầu danh sách trong **O(1)** mà không cần dịch chuyển mảng, nhưng không hỗ trợ truy cập ngẫu nhiên `a[i]`.
+
+## So sánh nhanh
+
+<ComplexityTable
+  headers={["Cấu trúc", "Truy cập đầu/đỉnh", "Truy cập chỉ số i", "Chèn/Xóa đầu", "Ứng dụng điển hình"]}
+  rows={[
+    ["Stack", "O(1)", "Không hỗ trợ", "O(1)", "DFS, Ngoặc đúng, Biểu thức hậu tố"],
+    ["Queue", "O(1)", "Không hỗ trợ", "O(1)", "BFS, Hàng đợi tác vụ, Sliding Window Max"],
+    ["Linked List", "O(1)", "O(n)", "O(1)", "LRU Cache, Bảng băm Chaining"],
+  ]}
+/>

@@ -1,0 +1,37 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+import { Quiz } from "@/components/Quiz";
+
+> *Queue giống như hàng người chờ mua vé: ai đến trước được phục vụ trước, người mới đến đứng vào cuối hàng.*
+
+## Nguyên tắc FIFO
+
+**Queue** (hàng đợi) hoạt động theo quy tắc **FIFO — First In, First Out** (vào trước, ra trước) với hai đầu phân biệt:
+
+- **REAR (cuối hàng)**: Nơi `push(x)` thêm phần tử mới vào.
+- **FRONT (đầu hàng)**: Nơi `front()` đọc và `pop()` lấy phần tử ra.
+
+## Độ phức tạp
+
+<ComplexityTable
+  headers={["Thao tác", "Thời gian", "Ghi chú"]}
+  rows={[
+    ["push(x)", "O(1)", "Thêm vào cuối hàng (REAR)"],
+    ["pop()", "O(1)", "Lấy ra ở đầu hàng (FRONT)"],
+    ["front()", "O(1)", "Xem phần tử đầu hàng"],
+    ["Không gian", "O(n)", "Lưu tối đa n phần tử"],
+  ]}
+/>
+
+## Ứng dụng điển hình
+
+- **BFS (Breadth-First Search)**: Duyệt đồ thị theo từng lớp khoảng cách từ đỉnh nguồn.
+- **Bộ đệm (Buffer)** và lập lịch CPU (Round-Robin).
+- Biến thể **Deque** (hàng đợi hai đầu) dùng cho kỹ thuật Sliding Window Minimum/Maximum trong **O(n)**.
+
+<Quiz
+  question="Thuật toán nào sau đây sử dụng Queue làm cấu trúc dữ liệu cốt lõi?"
+  options={["DFS (Tìm kiếm theo chiều sâu)", "BFS (Tìm kiếm theo chiều rộng)", "Quick Sort", "Binary Search"]}
+  answer={1}
+  correctNote="Chính xác — BFS luôn xử lý các đỉnh theo thứ tự phát hiện (FIFO) bằng Queue."
+  incorrectNote="Chưa đúng — DFS dùng Stack/đệ quy, còn duyệt theo từng lớp khoảng cách mới dùng Queue."
+/>

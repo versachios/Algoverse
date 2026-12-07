@@ -17,10 +17,15 @@ for (int i = 1; i <= n; i++) {
 /** Input packing: [capacity, w1, v1, w2, v2, ...] — keeps the AlgorithmModule.run(number[])
  *  contract shared with array algorithms without needing a separate input shape. */
 function parseInput(input: number[]): { capacity: number; items: { name: string; weight: number; value: number }[] } {
-  const [capacity, ...rest] = input;
+  const capacity = Math.min(14, Math.max(1, Math.round(input[0] ?? 6)));
+  const rest = input.slice(1);
   const items: { name: string; weight: number; value: number }[] = [];
   for (let i = 0; i + 1 < rest.length; i += 2) {
-    items.push({ name: `Món ${items.length + 1}`, weight: rest[i], value: rest[i + 1] });
+    items.push({
+      name: `Món ${items.length + 1}`,
+      weight: Math.max(1, Math.round(rest[i])),
+      value: Math.max(0, Math.round(rest[i + 1])),
+    });
   }
   return { capacity, items };
 }

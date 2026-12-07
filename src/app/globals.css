@@ -1,24 +1,53 @@
 @import "tailwindcss";
-@theme inline {
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-ink: #f6f3ec;
+  --color-panel: #efebe1;
+  --color-panel-raised: #ffffff;
+  --color-grid-line: #e4ded2;
+  --color-hairline: #d4cdbf;
+  --color-text: #1b1815;
+  --color-muted: #645e53;
+  --color-faint: rgba(100, 94, 83, 0.12);
+  --color-signal-amber: #c25627;
+  --color-signal-amber-dim: rgba(194, 86, 39, 0.14);
+  --color-signal-rose: #a5372a;
+  --color-signal-rose-dim: rgba(165, 55, 42, 0.14);
+  --color-signal-gold: #7d6b42;
+  --color-signal-gold-dim: rgba(125, 107, 66, 0.14);
+  --color-signal-emerald: #1f7a53;
+  --color-signal-emerald-dim: rgba(31, 122, 83, 0.14);
+  --color-canvas-bg: #f3efe6;
+
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Code", monospace;
+}
+
+.dark {
   --color-ink: #0d0c0a;
   --color-panel: #151311;
   --color-panel-raised: #1c1916;
   --color-grid-line: #211e1a;
-  --color-hairline: #2b2723;
+  --color-hairline: #2d2823;
   --color-text: #ece7dc;
-  --color-muted: #8f897d;
-  --color-faint: #8f897d1f;
+  --color-muted: #989185;
+  --color-faint: rgba(152, 145, 133, 0.14);
+  --color-signal-amber: #d97a4d;
+  --color-signal-amber-dim: rgba(217, 122, 77, 0.16);
+  --color-signal-rose: #c75b49;
+  --color-signal-rose-dim: rgba(199, 91, 73, 0.16);
+  --color-signal-gold: #c9b892;
+  --color-signal-gold-dim: rgba(201, 184, 146, 0.16);
+  --color-signal-emerald: #54b589;
+  --color-signal-emerald-dim: rgba(84, 181, 137, 0.16);
+  --color-canvas-bg: #0d0c0a;
+}
 
-  --color-signal-amber: #d97a4d; /* primary accent: terracotta */
-  --color-signal-amber-dim: #d97a4d26;
-  --color-signal-rose: #a54a3a; /* secondary: deeper rust, for negative/swap states */
-  --color-signal-rose-dim: #a54a3a26;
-  --color-signal-gold: #c9b892; /* tertiary: soft khaki, for "settled/done" states */
-
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Code", monospace;
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -26,9 +55,9 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   position: relative;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* faint technical grid, warm near-invisible lines */
 body::before {
   content: "";
   position: fixed;
@@ -39,8 +68,8 @@ body::before {
     linear-gradient(var(--color-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
-  opacity: 0.6;
-  mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+  opacity: 0.65;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 88%);
 }
 
 #__next,
@@ -65,28 +94,36 @@ body > div {
 
 .font-mono-tech {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* field-guide card frame: hairline border + accent corner brackets on all 4 corners */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 .blueprint-frame {
   position: relative;
   border: 1px solid var(--color-hairline);
   background: color-mix(in srgb, var(--color-panel) 94%, transparent);
 }
+
 .blueprint-frame::before,
 .blueprint-frame::after {
   content: "";
   position: absolute;
-  width: 11px;
-  height: 11px;
-  opacity: 0.85;
+  width: 10px;
+  height: 10px;
+  opacity: 0.8;
+  pointer-events: none;
 }
+
 .blueprint-frame::before {
   top: -1px;
   left: -1px;
   border-top: 1.5px solid var(--color-signal-amber);
   border-left: 1.5px solid var(--color-signal-amber);
 }
+
 .blueprint-frame::after {
   bottom: -1px;
   right: -1px;
@@ -94,31 +131,47 @@ body > div {
   border-right: 1.5px solid var(--color-signal-amber);
 }
 
-.label-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-signal-amber);
-  box-shadow: 0 0 6px var(--color-signal-amber);
-}
-
 .control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   border: 1px solid var(--color-hairline);
   background: var(--color-panel-raised);
   color: var(--color-text);
-  border-radius: 2px;
-  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  min-height: 38px;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  font-size: 0.78rem;
+  line-height: 1.1;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.control-btn:hover {
+
+.control-btn:hover:not(:disabled) {
   border-color: var(--color-signal-amber);
   color: var(--color-signal-amber);
+}
+
+.control-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.control-btn:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-signal-amber);
+  outline-offset: 2px;
 }
 
 .highlight-amber {

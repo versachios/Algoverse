@@ -8,14 +8,18 @@ export interface ParsedGraph {
 }
 
 export function parseGraph(input: number[]): ParsedGraph {
-  const [source, numNodes, , ...rest] = input;
+  const rawSource = Math.round(input[0] ?? 0);
+  const rawNodes = Math.round(input[1] ?? 5);
+  const numNodes = Math.min(12, Math.max(1, rawNodes));
+  const source = Math.min(numNodes - 1, Math.max(0, rawSource));
+  const rest = input.slice(3);
   const adj: number[][] = Array.from({ length: numNodes }, () => []);
   const edges: { from: number; to: number }[] = [];
   for (let i = 0; i + 2 < rest.length; i += 3) {
-    const u = rest[i];
-    const v = rest[i + 1];
+    const u = Math.round(rest[i]);
+    const v = Math.round(rest[i + 1]);
     const w = rest[i + 2];
-    if (u >= numNodes || v >= numNodes || w < 0) continue;
+    if (u < 0 || v < 0 || u >= numNodes || v >= numNodes || w < 0) continue;
     adj[u].push(v);
     adj[v].push(u);
     edges.push({ from: u, to: v });

@@ -1,0 +1,35 @@
+import { ComplexityTable } from "@/components/ComplexityTable";
+import { Quiz } from "@/components/Quiz";
+
+> *Thay vì xếp liền kề như mảng, các nút trong Linked List nắm tay nhau bằng con trỏ `next` — tách và nối chỉ bằng cách đổi mũi tên.*
+
+## Cấu trúc nút và con trỏ
+
+Mỗi phần tử trong **Singly Linked List** (danh sách liên kết đơn) là một `Node` gồm 2 phần:
+1. `val`: Dữ liệu lưu trữ.
+2. `next`: Con trỏ trỏ tới nút kế tiếp (nút cuối trỏ tới `nullptr`).
+
+## Độ phức tạp so với mảng (`vector`)
+
+<ComplexityTable
+  headers={["Thao tác", "Linked List", "Mảng / vector", "Lý do"]}
+  rows={[
+    ["Truy cập phần tử thứ k", "O(n)", "O(1)", "Phải đi từng bước từ HEAD"],
+    ["Chèn vào đầu (pushFront)", "O(1)", "O(n)", "Chỉ cần đổi con trỏ HEAD"],
+    ["Chèn vào cuối (pushBack)", "O(n) / O(1)*", "O(1) amortized", "*O(1) nếu lưu thêm con trỏ TAIL"],
+    ["Xóa khi đã có con trỏ trước", "O(1)", "O(n)", "Chỉ nối prev->next = cur->next"],
+  ]}
+/>
+
+## Khi nào nên dùng Linked List?
+
+- Khi cần **chèn/xóa liên tục ở đầu hoặc giữa** (khi đã giữ iterator/con trỏ tới nút đó), ví dụ cấu trúc **LRU Cache** (kết hợp `unordered_map` + Doubly Linked List `std::list`).
+- Khi kích thước thay đổi liên tục và không muốn cấp phát lại vùng nhớ liên tiếp.
+
+<Quiz
+  question="Vì sao truy cập phần tử thứ k trong Linked List mất O(n) thay vì O(1) như mảng?"
+  options={["Vì mỗi nút tốn nhiều RAM hơn", "Vì các nút không nằm liên tiếp nên phải lần theo con trỏ từ HEAD", "Vì C++ không hỗ trợ con trỏ", "Vì danh sách luôn phải sắp xếp"]}
+  answer={1}
+  correctNote="Chính xác — không thể tính trực tiếp địa chỉ ô nhớ `base + k * size`, bắt buộc phải duyệt tuần tự."
+  incorrectNote="Chưa đúng — mấu chốt nằm ở việc các nút nằm rải rác trong bộ nhớ và nối qua con trỏ."
+/>

@@ -23,7 +23,7 @@ const INF = Infinity;
 
 /** Input packing: [n, cost row-major n×n] — worker i, job j cost at cost[i*n+j]. */
 function parseInput(input: number[]): { n: number; cost: number[][] } {
-  const n = Math.max(1, Math.round(input[0] ?? 1));
+  const n = Math.min(5, Math.max(1, Math.round(input[0] ?? 1)));
   const flat = input.slice(1);
   const cost: number[][] = [];
   for (let i = 0; i < n; i++) {

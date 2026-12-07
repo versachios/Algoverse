@@ -229,6 +229,56 @@ export interface FenwickStep {
   stats?: Record<string, number>;
 }
 
+export type LinearStructVariant = "stack" | "queue" | "linked-list";
+export type LinearNodeRole = "idle" | "active" | "inserted" | "removed" | "found";
+
+export interface LinearStructItem {
+  id: string;
+  value: number;
+  role: LinearNodeRole;
+  pointerLabel?: string;
+}
+
+export interface LinearStructStep {
+  kind: "linear-struct";
+  variant: LinearStructVariant;
+  items: LinearStructItem[];
+  operationLabel: string;
+  highlights: IndexHighlight[];
+  codeLine: number;
+  explanation: string;
+  stats?: Record<string, number>;
+}
+
+export interface BigOCurvePoint {
+  n: number;
+  o1: number;
+  ologn: number;
+  on: number;
+  onlogn: number;
+  on2: number;
+  o2n: number;
+}
+
+export interface BigOStep {
+  kind: "big-o";
+  n: number;
+  maxN: number;
+  activeClass: "O(1)" | "O(log n)" | "O(n)" | "O(n log n)" | "O(n²)" | "O(2ⁿ)";
+  ops: {
+    o1: number;
+    ologn: number;
+    on: number;
+    onlogn: number;
+    on2: number;
+    o2n: number;
+  };
+  highlights: IndexHighlight[];
+  codeLine: number;
+  explanation: string;
+  stats?: Record<string, number>;
+}
+
 export type AlgorithmStep =
   | ArrayStep
   | TreeStep
@@ -238,7 +288,9 @@ export type AlgorithmStep =
   | RbtStep
   | DualArrayStep
   | HanoiStep
-  | FenwickStep;
+  | FenwickStep
+  | LinearStructStep
+  | BigOStep;
 
 /** Runtime guards — ArrayStep is the implicit default (no `kind` field) so the
  *  5 existing array algorithms never needed editing when this union was introduced. */
@@ -265,6 +317,12 @@ export function isHanoiStep(step: AlgorithmStep): step is HanoiStep {
 }
 export function isFenwickStep(step: AlgorithmStep): step is FenwickStep {
   return (step as FenwickStep).kind === "fenwick";
+}
+export function isLinearStructStep(step: AlgorithmStep): step is LinearStructStep {
+  return (step as LinearStructStep).kind === "linear-struct";
+}
+export function isBigOStep(step: AlgorithmStep): step is BigOStep {
+  return (step as BigOStep).kind === "big-o";
 }
 
 /** Small helper for tree/graph steps: non-idle nodes to highlight. */

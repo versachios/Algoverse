@@ -43,7 +43,21 @@ export const catalogue: CatalogueEntry[] = [
   { slug: "unordered-set", name: "Hash Set (unordered_set)", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
   { slug: "tree-map", name: "Tree Map (std::map)", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
   { slug: "tree-set", name: "Tree Set (std::set)", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cấp 2 - Cấp 3", renderMode: "3d", ready: true },
-  { slug: "stack-queue-linked-list", name: "Stack / Queue / Linked List", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Cơ bản", renderMode: "2.5d", ready: false },
+  {
+    slug: "stack-queue-linked-list",
+    name: "Stack / Queue / Linked List",
+    group: "Data Structures",
+    category: "Cấu trúc dữ liệu",
+    level: "Cơ bản",
+    renderMode: "2.5d",
+    ready: true,
+    previewSlug: "stack",
+    subLessons: [
+      { slug: "stack", name: "Stack (Ngăn xếp)", ready: true },
+      { slug: "queue", name: "Queue (Hàng đợi)", ready: true },
+      { slug: "linked-list", name: "Linked List", ready: true },
+    ],
+  },
   { slug: "union-find", name: "Union-Find / DSU", group: "Data Structures", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "bst", name: "Binary Search Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
   { slug: "avl-tree", name: "AVL Tree", group: "Tree", category: "Cấu trúc dữ liệu", level: "Olympiad", renderMode: "3d", ready: true },
@@ -133,7 +147,7 @@ export const catalogue: CatalogueEntry[] = [
       { slug: "tree-dp", name: "DP trên cây", ready: true },
     ],
   },
-  { slug: "big-o-playground", name: "Big-O Playground", group: "DP", category: "Giải thuật", level: "Cơ bản", renderMode: "3d", ready: false },
+  { slug: "big-o-playground", name: "Big-O Playground", group: "DP", category: "Giải thuật", level: "Cơ bản", renderMode: "2.5d", ready: true },
 ];
 
 export const groups = Array.from(new Set(catalogue.map((c) => c.group)));

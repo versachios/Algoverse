@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
-import { Manrope, Newsreader, IBM_Plex_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Lora, IBM_Plex_Mono } from "next/font/google";
+import { CommandPalette } from "@/components/CommandPalette";
 import "./globals.css";
 
-// Self-hosted via next/font instead of a runtime <link> to
-// fonts.googleapis.com — the old approach depended on that CDN being
-// reachable on every visit, which is flaky on some VN networks / with
-// ad-block or privacy extensions, and silently falls back to a system font
-// that's missing Vietnamese diacritic glyphs (hence "ể" rendering as "ế").
-// next/font downloads and bundles the font files at build time instead.
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
-const newsreader = Newsreader({
+
+const lora = Lora({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500"],
   style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  variable: "--font-lora",
   display: "swap",
 });
+
 const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
   variable: "--font-plex-mono",
   display: "swap",
@@ -31,16 +27,27 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Algoverse — Học thuật toán bằng trực quan hoá",
   description:
-    "Website học thuật toán, cấu trúc dữ liệu và tin học từ cơ bản đến olympiad qua mô phỏng trực quan 2D/3D.",
+    "Nền tảng học thuật toán, cấu trúc dữ liệu và tin học từ cơ bản đến olympiad qua mô phỏng trực quan 2.5D/3D, đấu trường so sánh thuật toán và lộ trình tương tác.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="vi"
-      className={`h-full antialiased ${manrope.variable} ${newsreader.variable} ${plexMono.variable}`}
+      className={`dark h-full antialiased ${jakarta.variable} ${lora.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('algoverse-theme');if(s==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <CommandPalette />
+      </body>
     </html>
   );
 }

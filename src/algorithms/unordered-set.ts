@@ -13,7 +13,10 @@ interface Op {
 }
 
 function parseOps(input: number[]): { numBuckets: number; ops: Op[] } {
-  const [numBuckets, numOps, ...rest] = input;
+  const rawBuckets = Math.round(input[0] ?? 5);
+  const numBuckets = Math.min(12, Math.max(2, rawBuckets));
+  const numOps = Math.max(0, Math.round(input[1] ?? 0));
+  const rest = input.slice(2);
   const ops: Op[] = [];
   for (let i = 0; i + 2 < rest.length && ops.length < numOps; i += 3) {
     ops.push({ type: rest[i] === 2 ? 2 : rest[i] === 3 ? 3 : 1, key: rest[i + 1] });

@@ -1,43 +1,45 @@
 "use client";
-
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Billboard, Line, OrbitControls, Text } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { catalogue, groups } from "@/algorithms/catalogue";
+import { catalogue, groupLabel, groups } from "@/algorithms/catalogue";
+import { Text3D } from "@/components/render-3d/Text3D";
+import { useAppStore } from "@/store/app-store";
 
 const ALGOVERSE_REPO_URL = "https://github.com/versachios/Algoverse";
 
-// Solar-system layout: Algoverse itself is the sun at the center (clicking it
-// opens the repo), each catalogue group gets its own orbit ring, and every
-// lesson in that group is a planet drifting around the ring at its own phase.
 function buildOrbits() {
   const baseRadius = 2.4;
   const radiusStep = 1.15;
-
   return groups.map((group, groupIndex) => {
     const radius = baseRadius + groupIndex * radiusStep;
     const items = catalogue.filter((c) => c.group === group);
     const planets = items.map((item, i) => ({
       slug: item.slug,
       name: item.name,
+      group: groupLabel(item.group),
+      level: item.level,
+      renderMode: item.renderMode,
       ready: item.ready,
-      phase: (i / items.length) * Math.PI * 2,
-      // inner orbits sweep faster than outer ones, like real planets
+      phase: (i / items.length) * Math.PI * 2 + groupIndex * 0.4,
       speed: 0.22 / Math.sqrt(radius),
     }));
     return { group, radius, planets };
   });
 }
 
-function Sun() {
+function Sun({ theme }: { theme: "dark" | "light" }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame((_, delta) => {
     if (meshRef.current) meshRef.current.rotation.y += delta * 0.15;
   });
+
+  const textColor = theme === "light" ? "#1b1815" : "#ece7dc";
+  const outlineColor = theme === "light" ? "#f3efe6" : "#0d0c0a";
 
   return (
     <group>
@@ -47,46 +49,41 @@ function Sun() {
         onPointerOut={() => setHovered(false)}
         onClick={() => window.open(ALGOVERSE_REPO_URL, "_blank", "noopener,noreferrer")}
       >
-        <sphereGeometry args={[0.55, 32, 32]} />
+        <icosahedronGeometry args={[0.56, 2]} />
         <meshStandardMaterial
           color="#d97a4d"
           emissive="#d97a4d"
-          emissiveIntensity={hovered ? 1.4 : 1}
+          emissiveIntensity={hovered ? 1.3 : 0.85}
           roughness={0.3}
+          metalness={0.25}
         />
       </mesh>
       <pointLight position={[0, 0, 0]} intensity={1.4} color="#d97a4d" distance={14} />
-      <Billboard position={[0, 0.95, 0]}>
-        <Text
-          fontSize={0.26}
-          color={hovered ? "#ffd9b0" : "#ece7dc"}
-          anchorX="center"
-          anchorY="middle"
-          outlineWidth={0.012}
-          outlineColor="#0d0c0a"
-        >
-          ALGOVERSE
-        </Text>
-      </Billboard>
+      <Text3D
+        position={[0, 0.98, 0]}
+        fontSize={0.26}
+        color={hovered ? "#d97a4d" : textColor}
+        outlineColor={outlineColor}
+        outlineWidth={0.015}
+      >
+        ALGOVERSE
+      </Text3D>
       {hovered && (
-        <Billboard position={[0, 0.65, 0]}>
-          <Text
-            fontSize={0.14}
-            color="#8f897d"
-            anchorX="center"
-            anchorY="middle"
-            outlineWidth={0.008}
-            outlineColor="#0d0c0a"
-          >
-            mở repo trên GitHub
-          </Text>
-        </Billboard>
+        <Text3D
+          position={[0, 0.68, 0]}
+          fontSize={0.14}
+          color="#8f897d"
+          outlineColor={outlineColor}
+          outlineWidth={0.01}
+        >
+          mở repo GitHub
+        </Text3D>
       )}
     </group>
   );
 }
 
-function OrbitRing({ radius }: { radius: number }) {
+function OrbitRing({ radius, theme }: { radius: number; theme: "dark" | "light" }) {
   const points = useMemo(() => {
     const pts: [number, number, number][] = [];
     for (let i = 0; i <= 96; i++) {
@@ -95,94 +92,127 @@ function OrbitRing({ radius }: { radius: number }) {
     }
     return pts;
   }, [radius]);
-
-  return <Line points={points} color="#2b2723" lineWidth={1} transparent opacity={0.5} />;
+  return (
+    <Line
+      points={points}
+      color={theme === "light" ? "#b9b09f" : "#3a332c"}
+      lineWidth={1}
+      transparent
+      opacity={0.5}
+    />
+  );
 }
+
+type PlanetItem = ReturnType<typeof buildOrbits>[number]["planets"][number];
 
 function Planet({
   planet,
   radius,
+  paused,
+  completed,
+  theme,
+  onHover,
   onNavigate,
 }: {
-  planet: ReturnType<typeof buildOrbits>[number]["planets"][number];
+  planet: PlanetItem;
   radius: number;
+  paused: boolean;
+  completed: boolean;
+  theme: "dark" | "light";
+  onHover: (p: PlanetItem | null) => void;
   onNavigate: (slug: string) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
+  const angleRef = useRef(planet.phase);
   const [hovered, setHovered] = useState(false);
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     if (groupRef.current) {
-      const angle = planet.phase + clock.getElapsedTime() * planet.speed;
-      groupRef.current.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+      if (!paused && !hovered) {
+        angleRef.current += delta * planet.speed;
+      }
+      groupRef.current.position.set(
+        Math.cos(angleRef.current) * radius,
+        0,
+        Math.sin(angleRef.current) * radius
+      );
     }
     if (meshRef.current) {
-      const target = hovered ? 1.6 : 1;
-      meshRef.current.scale.setScalar(THREE.MathUtils.damp(meshRef.current.scale.x, target, 10, delta));
+      const target = hovered ? 1.65 : 1;
+      meshRef.current.scale.setScalar(
+        THREE.MathUtils.damp(meshRef.current.scale.x, target, 10, delta)
+      );
     }
   });
+
+  const color = completed ? "#c9b892" : "#d97a4d";
 
   return (
     <group ref={groupRef}>
       <mesh
         ref={meshRef}
-        onPointerOver={() => setHovered(true)}
-        onPointerOut={() => setHovered(false)}
-        onClick={() => planet.ready && onNavigate(planet.slug)}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+          onHover(planet);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          setHovered(false);
+          onHover(null);
+          document.body.style.cursor = "default";
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onNavigate(planet.slug);
+        }}
       >
-        {planet.ready ? (
-          <>
-            <sphereGeometry args={[0.15, 20, 20]} />
-            <meshStandardMaterial
-              color="#d97a4d"
-              emissive="#d97a4d"
-              emissiveIntensity={hovered ? 1.2 : 0.6}
-              roughness={0.4}
-            />
-          </>
-        ) : (
-          <>
-            <sphereGeometry args={[0.09, 12, 12]} />
-            <meshBasicMaterial color="#4a4238" wireframe transparent opacity={0.7} />
-          </>
-        )}
+        <sphereGeometry args={[0.16, 20, 20]} />
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={hovered ? 1.2 : 0.55}
+          roughness={0.35}
+          metalness={0.18}
+        />
       </mesh>
-      {hovered && (
-        <Billboard position={[0, 0.34, 0]}>
-          <Text
-            fontSize={0.19}
-            color={planet.ready ? "#ece7dc" : "#8f897d"}
-            anchorX="center"
-            anchorY="middle"
-            outlineWidth={0.01}
-            outlineColor="#0d0c0a"
-          >
-            {planet.name}
-          </Text>
-        </Billboard>
-      )}
     </group>
   );
 }
 
-function Scene() {
+function Scene({
+  paused,
+  theme,
+  completedLessons,
+  onHover,
+}: {
+  paused: boolean;
+  theme: "dark" | "light";
+  completedLessons: string[];
+  onHover: (p: PlanetItem | null) => void;
+}) {
   const router = useRouter();
   const orbits = useMemo(() => buildOrbits(), []);
+  const bg = theme === "light" ? "#f3efe6" : "#0d0c0a";
 
   return (
     <>
-      <color attach="background" args={["#0d0c0a"]} />
-      <ambientLight intensity={0.5} color="#f2e9dc" />
-      <Sun />
+      <color attach="background" args={[bg]} />
+      <ambientLight intensity={theme === "light" ? 0.85 : 0.55} color="#f2e9dc" />
+      <Sun theme={theme} />
       {orbits.map(({ group, radius, planets }) => (
         <group key={group}>
-          <OrbitRing radius={radius} />
+          <OrbitRing radius={radius} theme={theme} />
           {planets.map((planet) => (
             <Planet
               key={planet.slug}
               planet={planet}
               radius={radius}
+              paused={paused}
+              completed={completedLessons.includes(planet.slug)}
+              theme={theme}
+              onHover={onHover}
               onNavigate={(slug) => router.push(`/algorithms/${slug}`)}
             />
           ))}
@@ -194,20 +224,17 @@ function Scene() {
 }
 
 export function TopicGraph3D() {
-  // TopicGraph3D is the first WebGL context created on the homepage, which
-  // makes it the browser's "oldest" context — so once the catalogue cards
-  // below (each with their own Canvas, see MiniPreview.tsx) push the total
-  // past the browser's concurrent-context limit, THIS is the one that gets
-  // silently force-killed, leaving a blank white canvas with no error.
-  // `key` forces a full Canvas remount (fresh WebGL context) whenever that
-  // happens, instead of leaving the dead canvas on screen.
   const [key, setKey] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState<PlanetItem | null>(null);
+  const theme = useAppStore((s) => s.theme);
+  const completedLessons = useAppStore((s) => s.completedLessons);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full select-none">
       <Canvas
         key={key}
-        camera={{ position: [0, 5, 12], fov: 42 }}
+        camera={{ position: [0, 5.4, 12.2], fov: 42 }}
         dpr={[1, 1.5]}
         onCreated={({ gl }) => {
           const canvas = gl.domElement;
@@ -218,10 +245,48 @@ export function TopicGraph3D() {
           canvas.addEventListener("webglcontextlost", handleLost, { once: true });
         }}
       >
-        <Scene />
+        <Scene
+          paused={paused}
+          theme={theme}
+          completedLessons={completedLessons}
+          onHover={setHovered}
+        />
       </Canvas>
-      <div className="pointer-events-none absolute bottom-3 left-3 font-mono-tech text-[11px] text-[var(--color-muted)] uppercase tracking-widest">
-        kéo để xoay · di chuột vào node để xem tên · nhấp hành tinh trung tâm để mở repo, nhấp bài học để mở
+
+      {hovered && (
+        <div className="pointer-events-none absolute top-4 left-4 max-w-xs blueprint-frame rounded-md px-3.5 py-2.5 bg-[var(--color-panel-raised)]">
+          <div className="text-[11px] font-mono-tech text-[var(--color-muted)]">
+            {hovered.group} · {hovered.level} · {hovered.renderMode}
+          </div>
+          <div className="font-display font-semibold text-sm text-[var(--color-text)] mt-0.5">
+            {hovered.name}
+          </div>
+          <div className="text-[11px] font-mono-tech text-[var(--color-signal-amber)] mt-1">
+            Nhấp vào hành tinh để mở bài học →
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setPaused((p) => !p)}
+        className="absolute top-3 right-3 control-btn !min-h-[32px] !px-2.5 !py-1 text-[11px]"
+      >
+        {paused ? "Tiếp tục quay" : "Dừng quay"}
+      </button>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[var(--color-muted)]">
+        <span>Kéo để xoay bản đồ · Di chuột vào hành tinh để xem tên · Nhấp để mở bài học</span>
+        <span className="inline-flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-signal-amber)]" />
+            <span>Sẵn sàng</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-signal-gold)]" />
+            <span>Đã học</span>
+          </span>
+        </span>
       </div>
     </div>
   );

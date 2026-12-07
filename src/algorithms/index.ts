@@ -33,6 +33,10 @@ import { recursionBacktracking } from "./recursion-backtracking";
 import { towerOfHanoi } from "./tower-of-hanoi";
 import { segmentTree } from "./segment-tree";
 import { fenwickTree } from "./fenwick-tree";
+import { stackAlg } from "./stack";
+import { queueAlg } from "./queue";
+import { linkedListAlg } from "./linked-list";
+import { bigOPlayground } from "./big-o-playground";
 import type { AlgorithmModule } from "./types";
 
 export const algorithmRegistry: Record<string, AlgorithmModule> = {
@@ -71,6 +75,10 @@ export const algorithmRegistry: Record<string, AlgorithmModule> = {
   "tower-of-hanoi": towerOfHanoi,
   "segment-tree": segmentTree,
   "fenwick-tree": fenwickTree,
+  stack: stackAlg,
+  queue: queueAlg,
+  "linked-list": linkedListAlg,
+  "big-o-playground": bigOPlayground,
 };
 
 export function getAlgorithm(slug: string): AlgorithmModule {
